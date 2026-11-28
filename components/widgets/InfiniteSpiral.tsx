@@ -60,7 +60,7 @@ export default function InfiniteSpiral<T = any>({
   cardRadius = 24,
   centerScale = 1.08,
   edgeFade = 0.32,
-  edgeBlur = 4,
+  edgeBlur = 0,
   pauseOnHover = true,
   onCardClick,
   sx,
@@ -166,25 +166,24 @@ export default function InfiniteSpiral<T = any>({
         const angleRadians = (angle * Math.PI) / 180;
         const x = Math.sin(angleRadians) * responsiveRadius;
         const z = Math.cos(angleRadians) * responsiveRadius;
+        const maxDepthScale = perspective / Math.max(perspective - responsiveRadius, 1);
         const depthScale = clamp(
-          perspective / Math.max(perspective - z, 1),
-          0.72,
-          1.35
+          (perspective / Math.max(perspective - z, 1)) / maxDepthScale,
+          0.65,
+          1.0
         );
-        const visualScale = scale * depthScale;
+        const visualScale = clamp(depthScale * (isMobile ? 0.95 : 1.0), 0.65, 1.0);
         const depth = (z / Math.max(responsiveRadius, 1) + 1) / 2;
-        const blur = edgeBlur * smoothstep(0.35, 1, edge);
 
         // Keep generous spacing between items without aggressive compression
         const effectiveVerticalSpacing = isMobile ? verticalSpacing * 0.85 : verticalSpacing;
 
-        card.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(
-          2
-        )}px, ${(offset * effectiveVerticalSpacing).toFixed(
-          2
-        )}px, 0) rotateZ(${cardTilt}deg) scale(${visualScale.toFixed(3)})`;
+        // Pixel-aligned coordinates to eliminate 0.5px subpixel texture blurring
+        const posX = Math.round(x);
+        const posY = Math.round(offset * effectiveVerticalSpacing);
+
+        card.style.transform = `translate(-50%, -50%) translate3d(${posX}px, ${posY}px, 0) rotateZ(${cardTilt}deg) scale(${visualScale.toFixed(3)})`;
         card.style.opacity = opacity.toFixed(3);
-        card.style.filter = blur > 0.1 ? `blur(${blur.toFixed(2)}px)` : "none";
         card.style.zIndex = String(Math.round(depth * 100000) + index);
         card.style.pointerEvents = opacity > 0.25 ? "auto" : "none";
       });
@@ -289,7 +288,6 @@ export default function InfiniteSpiral<T = any>({
         sx={{
           position: "absolute",
           inset: 0,
-          transformStyle: "preserve-3d",
         }}
       >
         {items.map((item, index) => (
@@ -310,10 +308,10 @@ export default function InfiniteSpiral<T = any>({
               left: "50%",
               display: "flex",
               flexDirection: "column",
-              transformStyle: "preserve-3d",
-              backfaceVisibility: "hidden",
-              WebkitBackfaceVisibility: "hidden",
-              willChange: "transform, opacity, filter",
+              WebkitFontSmoothing: "antialiased",
+              MozOsxFontSmoothing: "grayscale",
+              textRendering: "optimizeLegibility",
+              willChange: "transform, opacity",
               bgcolor: "#F2F2F2",
               border: "1px solid rgba(0, 0, 0, 0.06)",
               boxShadow: "0 8px 24px rgba(0, 0, 0, 0.06)",

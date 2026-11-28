@@ -36,19 +36,19 @@ const radarRipple = keyframes`
   }
 `;
 
-// Core hub breathing aura
+// Core hub breathing aura (high-contrast electric indigo & royal blue highlight)
 const hubAura = keyframes`
   0% {
     transform: scale(0.96);
-    box-shadow: 0 0 24px rgba(59, 130, 246, 0.35);
+    box-shadow: 0 0 26px rgba(79, 70, 229, 0.45), 0 0 14px rgba(37, 99, 235, 0.35);
   }
   50% {
     transform: scale(1.04);
-    box-shadow: 0 0 42px rgba(59, 130, 246, 0.7);
+    box-shadow: 0 0 52px rgba(79, 70, 229, 0.85), 0 0 30px rgba(37, 99, 235, 0.65);
   }
   100% {
     transform: scale(0.96);
-    box-shadow: 0 0 24px rgba(59, 130, 246, 0.35);
+    box-shadow: 0 0 26px rgba(79, 70, 229, 0.45), 0 0 14px rgba(37, 99, 235, 0.35);
   }
 `;
 
@@ -181,22 +181,22 @@ export default function TechStackConvergence({
     // Each line has 2 asynchronous pulses for that rich neural stream flow
     const pulses: PulseParticle[][] = icons.map((icon, i) => {
       const color = icon.color || defaultPalette[i % defaultPalette.length];
-      const baseSpeed = 0.0035 + (i % 3) * 0.0008;
+      const baseSpeed = 0.0044 + (i % 3) * 0.0010;
 
       return [
         {
-          t: (i * 0.18) % 1,
+          t: (i * 0.16) % 1,
           speed: baseSpeed,
           color,
-          length: 0.16,
-          width: 2.8,
+          length: 0.22,
+          width: 3.4,
         },
         {
-          t: (i * 0.18 + 0.52) % 1,
-          speed: baseSpeed * 1.05,
+          t: (i * 0.16 + 0.50) % 1,
+          speed: baseSpeed * 1.12,
           color,
-          length: 0.14,
-          width: 2.4,
+          length: 0.18,
+          width: 2.8,
         },
       ];
     });
@@ -239,6 +239,7 @@ export default function TechStackConvergence({
       // 1. Draw Base Faint Static Curves
       for (let i = 0; i < layout.nodes.length; i++) {
         const node = layout.nodes[i];
+        const icon = icons[i];
         const startX = node.x + node.radius;
         const startY = node.y;
 
@@ -255,11 +256,11 @@ export default function TechStackConvergence({
         ctx.moveTo(p0.x, p0.y);
         ctx.bezierCurveTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y);
         ctx.strokeStyle = isHovered
-          ? "rgba(15, 23, 42, 0.35)"
+          ? (icon.color || "#3B82F6")
           : hasHover
-          ? "rgba(15, 23, 42, 0.06)"
-          : "rgba(15, 23, 42, 0.12)";
-        ctx.lineWidth = isHovered ? 2.2 : 1.3;
+          ? "rgba(148, 163, 184, 0.10)"
+          : "rgba(148, 163, 184, 0.28)";
+        ctx.lineWidth = isHovered ? 2.8 : 1.4;
         ctx.stroke();
 
         // 2. Draw Moving Glowing Laser Pulses Along the Curve
@@ -269,13 +270,13 @@ export default function TechStackConvergence({
           if (pulse.t >= 1) {
             pulse.t = 0;
             // Spawn subtle convergence spark at hub entrance
-            if (sparks.length < 30) {
+            if (sparks.length < 40) {
               sparks.push({
-                x: hubLandingX + (Math.random() - 0.5) * 8,
-                y: hubY + (Math.random() - 0.5) * 12,
+                x: hubLandingX + (Math.random() - 0.5) * 10,
+                y: hubY + (Math.random() - 0.5) * 16,
                 color: pulse.color,
                 alpha: 1,
-                size: Math.random() * 3 + 2,
+                size: Math.random() * 3.5 + 2,
               });
             }
           }
@@ -287,7 +288,7 @@ export default function TechStackConvergence({
             const steps = 18;
             ctx.save();
             ctx.shadowColor = pulse.color;
-            ctx.shadowBlur = isHovered ? 14 : 9;
+            ctx.shadowBlur = isHovered ? 24 : 16;
 
             for (let s = 0; s < steps; s++) {
               const segT0 = tailT + ((headT - tailT) * s) / steps;
@@ -308,14 +309,20 @@ export default function TechStackConvergence({
               ctx.stroke();
             }
 
-            // White-hot photon head at the leading tip
+            // White-hot photon head at the leading tip with intense dual-layer aura
             const headPt = cubicBezier(p0, p1, p2, p3, headT);
             ctx.beginPath();
-            ctx.arc(headPt.x, headPt.y, isHovered ? 2.5 : 1.8, 0, Math.PI * 2);
+            ctx.arc(headPt.x, headPt.y, isHovered ? 3.6 : 2.6, 0, Math.PI * 2);
             ctx.fillStyle = "#FFFFFF";
-            ctx.globalAlpha = hasHover ? (isHovered ? 1 : 0.3) : 1;
-            ctx.shadowColor = "#FFFFFF";
-            ctx.shadowBlur = 6;
+            ctx.globalAlpha = hasHover ? (isHovered ? 1 : 0.4) : 1;
+            ctx.shadowColor = pulse.color;
+            ctx.shadowBlur = isHovered ? 14 : 9;
+            ctx.fill();
+
+            // Inner intense white core
+            ctx.beginPath();
+            ctx.arc(headPt.x, headPt.y, isHovered ? 1.8 : 1.3, 0, Math.PI * 2);
+            ctx.fillStyle = "#FFFFFF";
             ctx.fill();
 
             ctx.restore();
@@ -365,10 +372,12 @@ export default function TechStackConvergence({
         mx: "auto",
         height: { xs: 520, sm: 560, md: height },
         borderRadius: { xs: "28px", sm: "34px", md: "38px" },
-        bgcolor: "#F2F2F2",
+        // Signature portfolio theme: soft liquid pastel rainbow gradient matching navbar & bento cards
+        background:
+          "radial-gradient(circle at 18% 18%, rgba(255, 255, 255, 0.90) 0%, transparent 60%), radial-gradient(circle at 86% 50%, rgba(205, 175, 255, 0.32) 0%, rgba(135, 225, 255, 0.22) 42%, transparent 75%), radial-gradient(circle at 14% 50%, rgba(255, 235, 140, 0.26) 0%, transparent 60%), linear-gradient(135deg, rgba(205, 175, 255, 0.30) 0%, rgba(255, 235, 140, 0.25) 25%, rgba(255, 180, 235, 0.25) 50%, rgba(135, 225, 255, 0.26) 75%, rgba(160, 185, 255, 0.30) 100%), #FFFFFF",
         border: "1.5px solid rgba(255, 255, 255, 0.95)",
         boxShadow:
-          "inset 0px 1px 3px #FFFFFF, inset 0px -2px 4px rgba(0, 0, 0, 0.05), 0 12px 36px rgba(0, 0, 0, 0.04)",
+          "0 20px 50px -10px rgba(15, 23, 42, 0.08), 0 0 32px rgba(205, 175, 255, 0.24), inset 0px 0px 2px 2px #ffffff, inset 0px -2px 6px rgba(0, 0, 0, 0.03)",
         overflow: "visible",
         display: "flex",
         alignItems: "center",
@@ -385,6 +394,22 @@ export default function TechStackConvergence({
           pointerEvents: "none",
         }}
       >
+        {/* ARCHITECTURAL TECHNICAL GRID TEXTURE */}
+        <Box
+          sx={{
+            position: "absolute",
+            inset: 0,
+            backgroundImage:
+              "linear-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(15, 23, 42, 0.045) 1px, transparent 1px)",
+            backgroundSize: "32px 32px",
+            pointerEvents: "none",
+            maskImage:
+              "radial-gradient(ellipse 90% 80% at 50% 50%, black 50%, transparent 95%)",
+            WebkitMaskImage:
+              "radial-gradient(ellipse 90% 80% at 50% 50%, black 50%, transparent 95%)",
+          }}
+        />
+
         {/* INTERACTIVE MOUSE SPOTLIGHT (Tactile Apple Pro Glass Sheen) */}
         <Box
           sx={{
@@ -393,7 +418,7 @@ export default function TechStackConvergence({
             pointerEvents: "none",
             opacity: isMouseInside ? 1 : 0,
             transition: "opacity 0.35s ease",
-            background: `radial-gradient(550px circle at ${mousePos.x}px ${mousePos.y}px, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.25) 45%, transparent 75%)`,
+            background: `radial-gradient(550px circle at ${mousePos.x}px ${mousePos.y}px, rgba(255, 255, 255, 0.85) 0%, rgba(205, 175, 255, 0.20) 40%, transparent 75%)`,
             zIndex: 0,
           }}
         />
@@ -443,21 +468,21 @@ export default function TechStackConvergence({
                 width: node.radius * 2,
                 height: node.radius * 2,
                 borderRadius: "50%",
-                bgcolor: "#FFFFFF",
+                background: "linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%)",
                 border: isHovered
-                  ? `2px solid ${icon.color || "#3B82F6"}`
-                  : "1.2px solid rgba(15, 23, 42, 0.12)",
+                  ? `2px solid ${icon.color || "#0F172A"}`
+                  : "1.5px solid rgba(255, 255, 255, 0.95)",
                 boxShadow: isHovered
-                  ? `0 0 16px ${(icon.color || "#3B82F6")}55, 0 4px 14px rgba(0, 0, 0, 0.08)`
-                  : "0 2px 8px rgba(0, 0, 0, 0.05), inset 0px 1px 1px #FFFFFF",
+                  ? `0 0 22px ${(icon.color || "#0F172A")}66, 0 10px 24px rgba(15, 23, 42, 0.12), inset 0 1px 2px #FFFFFF`
+                  : "0 6px 18px rgba(15, 23, 42, 0.06), inset 0px 1px 3px #FFFFFF, inset 0px -1px 2px rgba(0, 0, 0, 0.04)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                p: { xs: 1.1, sm: 1.3 },
+                p: { xs: 1.0, sm: 1.2 },
                 cursor: "pointer",
                 pointerEvents: "auto",
-                transition: "transform 0.22s ease, border-color 0.2s ease, box-shadow 0.22s ease",
-                transform: isHovered ? "scale(1.15) translateX(3px)" : "scale(1)",
+                transition: "transform 0.22s ease, border-color 0.2s ease, box-shadow 0.22s ease, background 0.2s ease",
+                transform: isHovered ? "scale(1.18) translateX(3px)" : "scale(1)",
               }}
             >
               <Box
@@ -485,10 +510,10 @@ export default function TechStackConvergence({
                     px: { xs: 1.4, sm: 1.8 },
                     py: 0.55,
                     borderRadius: "9999px",
-                    bgcolor: "rgba(15, 23, 42, 0.94)",
-                    backdropFilter: "blur(10px)",
-                    border: `1px solid ${icon.color || "rgba(255, 255, 255, 0.2)"}`,
-                    boxShadow: `0 4px 16px rgba(0, 0, 0, 0.22), 0 0 10px ${(icon.color || "#3B82F6")}33`,
+                    bgcolor: "#0F172A",
+                    backdropFilter: "blur(12px)",
+                    border: "1px solid rgba(255, 255, 255, 0.18)",
+                    boxShadow: "0 8px 24px rgba(15, 23, 42, 0.30), 0 0 14px rgba(205, 175, 255, 0.35)",
                     whiteSpace: "nowrap",
                     zIndex: 20,
                     pointerEvents: "none",
@@ -538,55 +563,58 @@ export default function TechStackConvergence({
             width: "100%",
             height: "100%",
             borderRadius: "50%",
-            border: "1.5px solid #3B82F6",
+            border: "2px solid #4F46E5",
             pointerEvents: "none",
             animation: `${radarRipple} 2.8s cubic-bezier(0.16, 1, 0.3, 1) infinite`,
           }}
         />
 
-        {/* Concentric Dashed Radar Ring 1 (Inner, rotating clockwise) */}
+        {/* Concentric Dashed Radar Ring 1 (Inner, rotating clockwise in Dark Highlighted Indigo) */}
         <Box
           sx={{
             position: "absolute",
             width: layout.hubRadius * 2 + 24,
             height: layout.hubRadius * 2 + 24,
             borderRadius: "50%",
-            border: "1.3px dashed #3B82F6",
-            opacity: 0.45,
+            border: "2px dashed #4F46E5",
+            boxShadow: "0 0 10px rgba(79, 70, 229, 0.45)",
+            opacity: 1,
             pointerEvents: "none",
             animation: `${rotateClockwise} 24s linear infinite`,
           }}
         />
 
-        {/* Concentric Dashed Radar Ring 2 (Middle, rotating counter-clockwise) */}
+        {/* Concentric Dashed Radar Ring 2 (Middle, rotating counter-clockwise in Highlighted Cobalt Blue) */}
         <Box
           sx={{
             position: "absolute",
             width: layout.hubRadius * 2 + 56,
             height: layout.hubRadius * 2 + 56,
             borderRadius: "50%",
-            border: "1.2px dashed #2563EB",
-            opacity: 0.35,
+            border: "1.8px dashed #2563EB",
+            boxShadow: "0 0 12px rgba(37, 99, 235, 0.35)",
+            opacity: 0.95,
             pointerEvents: "none",
             animation: `${rotateCounter} 32s linear infinite`,
           }}
         />
 
-        {/* Concentric Dashed Radar Ring 3 (Outer, rotating clockwise) */}
+        {/* Concentric Dashed Radar Ring 3 (Outer, rotating clockwise in Highlighted Deep Violet) */}
         <Box
           sx={{
             position: "absolute",
             width: layout.hubRadius * 2 + 92,
             height: layout.hubRadius * 2 + 92,
             borderRadius: "50%",
-            border: "1px dashed #60A5FA",
-            opacity: 0.22,
+            border: "1.6px dashed #7C3AED",
+            boxShadow: "0 0 14px rgba(124, 58, 237, 0.30)",
+            opacity: 0.85,
             pointerEvents: "none",
             animation: `${rotateClockwise} 42s linear infinite`,
           }}
         />
 
-        {/* Central Core Circle with Blue Grid Pattern inside */}
+        {/* Central Core Circle (Clean Smooth Porcelain Finish, No Grid) */}
         <Box
           component="a"
           href="#contact"
@@ -595,14 +623,10 @@ export default function TechStackConvergence({
             width: "100%",
             height: "100%",
             borderRadius: "50%",
-            bgcolor: "#F2F2F2",
-            // Blue coordinate square grid pattern inside the hub (exact match to screenshot)
-            backgroundImage:
-              "linear-gradient(rgba(59, 130, 246, 0.16) 1px, transparent 1px), linear-gradient(90deg, rgba(59, 130, 246, 0.16) 1px, transparent 1px)",
-            backgroundSize: "8px 8px",
-            border: "2px solid rgba(255, 255, 255, 0.95)",
+            background: "linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%)",
+            border: "2.5px solid #FFFFFF",
             boxShadow:
-              "inset 0px 1px 3px #FFFFFF, inset 0px -2px 4px rgba(0, 0, 0, 0.06), 0 10px 28px rgba(59, 130, 246, 0.25)",
+              "inset 0px 1px 3px #FFFFFF, inset 0px -2px 4px rgba(0, 0, 0, 0.06), 0 14px 40px rgba(79, 70, 229, 0.35), 0 0 32px rgba(99, 102, 241, 0.50)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -615,14 +639,14 @@ export default function TechStackConvergence({
             },
           }}
         >
-          {/* Central Blue Aura Glow */}
+          {/* Central Radiant High-Contrast Aura Glow */}
           <Box
             sx={{
               position: "absolute",
               inset: 0,
               borderRadius: "50%",
               background:
-                "radial-gradient(circle, rgba(59, 130, 246, 0.28) 0%, transparent 70%)",
+                "radial-gradient(circle, rgba(99, 102, 241, 0.45) 0%, rgba(124, 58, 237, 0.25) 45%, transparent 75%)",
               pointerEvents: "none",
             }}
           />
@@ -636,9 +660,9 @@ export default function TechStackConvergence({
               height: { xs: 42, sm: 48 },
               borderRadius: "50%",
               background: "linear-gradient(145deg, #1F242D 0%, #0A0D14 100%)",
-              border: "1.5px solid rgba(255, 255, 255, 0.45)",
+              border: "2px solid rgba(255, 255, 255, 0.85)",
               boxShadow:
-                "inset 0px 1px 2px rgba(255, 255, 255, 0.75), inset 0px -3px 8px rgba(0, 0, 0, 0.8), 0 8px 24px rgba(0, 0, 0, 0.35)",
+                "inset 0px 1px 2px rgba(255, 255, 255, 0.85), inset 0px -3px 8px rgba(0, 0, 0, 0.85), 0 8px 24px rgba(15, 23, 42, 0.5), 0 0 16px rgba(99, 102, 241, 0.45)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",

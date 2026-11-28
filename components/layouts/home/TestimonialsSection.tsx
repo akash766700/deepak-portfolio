@@ -375,7 +375,6 @@ export default function TestimonialsSection() {
   const headlineRef = useRef<HTMLHeadingElement | null>(null);
   const [activeVideoUrl, setActiveVideoUrl] = useState<string | null>(null);
   const [selectedReview, setSelectedReview] = useState<CombinedTestimonial | null>(null);
-  const [viewMode, setViewMode] = useState<"spiral" | "grid">("spiral");
 
   // GSAP Scroll reveal for heading & masonry cards cascade
   useEffect(() => {
@@ -446,7 +445,7 @@ export default function TestimonialsSection() {
       cleanupTilt?.();
       ctx.revert();
     };
-  }, [viewMode]);
+  }, []);
 
   return (
     <Box
@@ -456,7 +455,7 @@ export default function TestimonialsSection() {
       sx={{
         position: "relative",
         zIndex: 1,
-        py: { xs: 8, sm: 11, md: 15 },
+        py: { xs: 10, sm: 13, md: 17 },
         width: "100%",
         display: "flex",
         flexDirection: "column",
@@ -470,6 +469,7 @@ export default function TestimonialsSection() {
           flexDirection: "column",
           alignItems: "center",
           px: { xs: 2, sm: 3, md: 4 },
+          mb: { xs: 5, sm: 6, md: 8 },
         }}
       >
         {/* Top Pill / Badge: 007 • TESTIMONIALS */}
@@ -553,102 +553,42 @@ export default function TestimonialsSection() {
         >
           Endorsements from Senior Chartered Accountants, Financial Controllers, and Trustees who count on Deepak&apos;s financial discipline.
         </Typography>
-
-        {/* Interactive View Switcher Pill: 3D Spiral Helix vs Classic Grid */}
-        <Box
-          sx={{
-            display: "inline-flex",
-            alignItems: "center",
-            p: "4px",
-            bgcolor: "#EBEBEB",
-            borderRadius: "9999px",
-            mb: { xs: 3, md: 4 },
-            border: "1px solid rgba(0, 0, 0, 0.05)",
-          }}
-        >
-          <Button
-            size="small"
-            onClick={() => setViewMode("spiral")}
-            sx={{
-              borderRadius: "9999px",
-              px: { xs: 2, sm: 2.5 },
-              py: 0.6,
-              fontSize: { xs: "0.75rem", sm: "0.82rem" },
-              fontFamily: "var(--font-outfit), sans-serif",
-              fontWeight: 600,
-              textTransform: "none",
-              color: viewMode === "spiral" ? "#0F172A" : "#64748B",
-              bgcolor: viewMode === "spiral" ? "#FFFFFF" : "transparent",
-              boxShadow:
-                viewMode === "spiral" ? "0 2px 8px rgba(0, 0, 0, 0.08)" : "none",
-              "&:hover": {
-                bgcolor: viewMode === "spiral" ? "#FFFFFF" : "rgba(0, 0, 0, 0.04)",
-              },
-            }}
-          >
-            🌀 3D Helix Spiral
-          </Button>
-          <Button
-            size="small"
-            onClick={() => setViewMode("grid")}
-            sx={{
-              borderRadius: "9999px",
-              px: { xs: 2, sm: 2.5 },
-              py: 0.6,
-              fontSize: { xs: "0.75rem", sm: "0.82rem" },
-              fontFamily: "var(--font-outfit), sans-serif",
-              fontWeight: 600,
-              textTransform: "none",
-              color: viewMode === "grid" ? "#0F172A" : "#64748B",
-              bgcolor: viewMode === "grid" ? "#FFFFFF" : "transparent",
-              boxShadow:
-                viewMode === "grid" ? "0 2px 8px rgba(0, 0, 0, 0.08)" : "none",
-              "&:hover": {
-                bgcolor: viewMode === "grid" ? "#FFFFFF" : "rgba(0, 0, 0, 0.04)",
-              },
-            }}
-          >
-            📋 Grid View
-          </Button>
-        </Box>
       </Container>
 
-      {/* VIEW MODE 1: 3D INFINITE SPIRAL (Taller viewport, compact cards, generous gap) */}
-      {viewMode === "spiral" && (
-        <Box
-          sx={{
-            width: "100%",
-            maxWidth: "1400px",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            position: "relative",
-          }}
-        >
+      {/* 3D INFINITE SPIRAL HELIX (Clean, uninterrupted view) */}
+      <Box
+        sx={{
+          width: "100%",
+          maxWidth: "1400px",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          position: "relative",
+          mt: { xs: 2, sm: 3, md: 4 },
+        }}
+      >
           <InfiniteSpiral<CombinedTestimonial>
             items={SPIRAL_ITEMS}
             speed={0.42}
             direction="up"
             animationMode="all"
-            radius={400}
-            cardWidth={280}
-            cardHeight={185}
-            verticalSpacing={140}
+            radius={475}
+            cardWidth={390}
+            cardHeight={240}
+            verticalSpacing={170}
             perspective={1200}
             cardsPerTurn={6.5}
             centerScale={1.08}
             edgeFade={0.32}
-            edgeBlur={4}
-            cardRadius={24}
+            edgeBlur={0}
+            cardRadius={22}
             pauseOnHover={true}
             sx={{
-              minHeight: { xs: 720, sm: 820, md: 940 },
+              minHeight: { xs: 920, sm: 1080, md: 1220 },
             }}
             onCardClick={(item) => {
               if (item.kind === "video") {
                 setActiveVideoUrl(item.videoUrl);
-              } else {
-                setSelectedReview(item);
               }
             }}
             renderItem={(item) => {
@@ -659,7 +599,7 @@ export default function TestimonialsSection() {
                       position: "relative",
                       width: "100%",
                       height: "100%",
-                      p: { xs: "14px 16px", md: "16px 18px" },
+                      p: { xs: "14px 16px", md: "16px 20px" },
                       display: "flex",
                       flexDirection: "column",
                       justifyContent: "space-between",
@@ -711,9 +651,9 @@ export default function TestimonialsSection() {
                         sx={{
                           display: "inline-flex",
                           alignItems: "center",
-                          gap: 0.6,
-                          px: 1.2,
-                          py: 0.3,
+                          gap: 0.5,
+                          px: 1.3,
+                          py: 0.4,
                           borderRadius: "9999px",
                           bgcolor: "rgba(0, 0, 0, 0.55)",
                           backdropFilter: "blur(8px)",
@@ -723,7 +663,7 @@ export default function TestimonialsSection() {
                         <Typography
                           sx={{
                             fontFamily: "var(--font-outfit), sans-serif",
-                            fontSize: "0.66rem",
+                            fontSize: "0.72rem",
                             fontWeight: 600,
                             color: "#FFFFFF",
                             letterSpacing: "0.02em",
@@ -736,8 +676,8 @@ export default function TestimonialsSection() {
                       {/* Play Circle */}
                       <Box
                         sx={{
-                          width: 32,
-                          height: 32,
+                          width: 38,
+                          height: 38,
                           borderRadius: "50%",
                           bgcolor: "rgba(255, 255, 255, 0.3)",
                           backdropFilter: "blur(10px)",
@@ -752,7 +692,7 @@ export default function TestimonialsSection() {
                         <Box
                           component="svg"
                           viewBox="0 0 24 24"
-                          sx={{ width: 14, height: 14, fill: "#FFFFFF", ml: 0.2 }}
+                          sx={{ width: 15, height: 15, fill: "#FFFFFF", ml: 0.25 }}
                         >
                           <path d="M8 5v14l11-7z" />
                         </Box>
@@ -764,16 +704,16 @@ export default function TestimonialsSection() {
                       <Typography
                         sx={{
                           fontFamily: "var(--font-outfit), sans-serif",
-                          fontSize: "0.92rem",
-                          fontWeight: 600,
+                          fontSize: "0.98rem",
+                          fontWeight: 700,
                           color: "#FFFFFF",
-                          lineHeight: 1.25,
+                          lineHeight: 1.3,
                           letterSpacing: "-0.015em",
                           display: "-webkit-box",
                           WebkitLineClamp: 2,
                           WebkitBoxOrient: "vertical",
                           overflow: "hidden",
-                          textShadow: "0 2px 10px rgba(0, 0, 0, 0.8)",
+                          textShadow: "0 2px 8px rgba(0, 0, 0, 0.9)",
                         }}
                       >
                         {item.title}
@@ -789,11 +729,11 @@ export default function TestimonialsSection() {
                   sx={{
                     width: "100%",
                     height: "100%",
-                    p: { xs: "12px 14px", md: "14px 16px" },
+                    p: { xs: "16px 18px", md: "18px 22px" },
                     display: "flex",
                     flexDirection: "column",
                     justifyContent: "space-between",
-                    gap: 1,
+                    gap: 1.2,
                   }}
                 >
                   {/* Top: Avatar, Name, Role, Quote mark */}
@@ -804,7 +744,7 @@ export default function TestimonialsSection() {
                       justifyContent: "space-between",
                     }}
                   >
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 1.2 }}>
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1.4 }}>
                       <Box
                         component="img"
                         src={item.avatar}
@@ -824,9 +764,9 @@ export default function TestimonialsSection() {
                         <Typography
                           sx={{
                             fontFamily: "var(--font-outfit), sans-serif",
-                            fontSize: "0.92rem",
-                            fontWeight: 600,
-                            color: "#1A1A1A",
+                            fontSize: "0.96rem",
+                            fontWeight: 700,
+                            color: "#0F172A",
                             lineHeight: 1.2,
                             letterSpacing: "-0.015em",
                           }}
@@ -836,9 +776,10 @@ export default function TestimonialsSection() {
                         <Typography
                           sx={{
                             fontFamily: "var(--font-outfit), sans-serif",
-                            fontSize: "0.68rem",
-                            color: "#64748B",
-                            lineHeight: 1.25,
+                            fontSize: "0.74rem",
+                            fontWeight: 500,
+                            color: "#475569",
+                            lineHeight: 1.2,
                             display: "-webkit-box",
                             WebkitLineClamp: 1,
                             WebkitBoxOrient: "vertical",
@@ -856,7 +797,7 @@ export default function TestimonialsSection() {
                       src="/assets/testimonials/quote-mark.png"
                       alt="Quote"
                       sx={{
-                        width: 15,
+                        width: 16,
                         height: "auto",
                         opacity: 0.75,
                         flexShrink: 0,
@@ -869,24 +810,25 @@ export default function TestimonialsSection() {
                     sx={{
                       display: "flex",
                       alignItems: "center",
-                      gap: 0.3,
+                      gap: 0.35,
                       color: "#F59E0B",
-                      fontSize: "0.75rem",
+                      fontSize: "0.80rem",
                     }}
                   >
                     {"★★★★★"}
                   </Box>
 
-                  {/* Review Quote Snippet */}
+                  {/* Review Quote Snippet (Native 1:1 pixel rendering, 100% crisp) */}
                   <Typography
                     sx={{
                       fontFamily: "var(--font-outfit), sans-serif",
-                      fontSize: "0.76rem",
-                      color: "#475569",
-                      lineHeight: 1.45,
+                      fontSize: "0.86rem",
+                      fontWeight: 500,
+                      color: "#0F172A",
+                      lineHeight: 1.5,
                       letterSpacing: "-0.01em",
                       display: "-webkit-box",
-                      WebkitLineClamp: 2,
+                      WebkitLineClamp: 4,
                       WebkitBoxOrient: "vertical",
                       overflow: "hidden",
                     }}
@@ -894,119 +836,31 @@ export default function TestimonialsSection() {
                     &ldquo;{item.quote}&rdquo;
                   </Typography>
 
-                  {/* Bottom: Verified badge & click trigger */}
+                  {/* Bottom: Verified badge */}
                   <Box
                     sx={{
                       display: "flex",
                       alignItems: "center",
-                      justifyContent: "space-between",
-                      pt: 0.8,
-                      borderTop: "1px solid rgba(0, 0, 0, 0.05)",
+                      pt: 1.0,
+                      borderTop: "1px solid rgba(0, 0, 0, 0.06)",
                     }}
                   >
                     <Typography
                       sx={{
                         fontFamily: "var(--font-outfit), sans-serif",
-                        fontSize: "0.66rem",
-                        fontWeight: 600,
-                        color: "#0F766E",
+                        fontSize: "0.72rem",
+                        fontWeight: 700,
+                        color: "#047857",
                       }}
                     >
                       ✓ {item.verified}
-                    </Typography>
-                    <Typography
-                      sx={{
-                        fontFamily: "var(--font-outfit), sans-serif",
-                        fontSize: "0.68rem",
-                        fontWeight: 600,
-                        color: "#2563EB",
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 0.3,
-                      }}
-                    >
-                      Read full ↗
                     </Typography>
                   </Box>
                 </Box>
               );
             }}
           />
-
-          {/* Interactive Hint Banner below 3D Spiral */}
-          <Box
-            sx={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 1.5,
-              mt: 3,
-              px: 3,
-              py: 0.9,
-              borderRadius: "9999px",
-              bgcolor: "rgba(255, 255, 255, 0.8)",
-              backdropFilter: "blur(12px)",
-              border: "1px solid rgba(0, 0, 0, 0.06)",
-              boxShadow: "0 2px 10px rgba(0, 0, 0, 0.03)",
-            }}
-          >
-            <Typography
-              sx={{
-                fontFamily: "var(--font-outfit), sans-serif",
-                fontSize: { xs: "0.75rem", sm: "0.82rem" },
-                fontWeight: 500,
-                color: "#64748B",
-              }}
-            >
-              👆 <b>Drag or swipe up/down</b> to spin the 3D helix • <b>Hover</b> to pause • <b>Click card</b> for full endorsement
-            </Typography>
-          </Box>
         </Box>
-      )}
-
-      {/* VIEW MODE 2: CLASSIC MASONRY BENTO GRID */}
-      {viewMode === "grid" && (
-        <Container maxWidth="lg" sx={{ px: { xs: 2, sm: 3, md: 4 }, mt: 2 }}>
-          <Box
-            sx={{
-              width: "100%",
-              display: "grid",
-              gridTemplateColumns: {
-                xs: "1fr",
-                md: "repeat(3, 1fr)",
-              },
-              gap: { xs: 3, md: 2 },
-              alignItems: "start",
-            }}
-          >
-            {/* COLUMN 1 (Left): Video 1 + Daniel Kim + Alex Johnson */}
-            <Box className="testi-col-1" sx={{ display: "flex", flexDirection: "column", gap: { xs: 3, md: 2 } }}>
-              <VideoCard
-                item={VIDEO_CARDS["scaling-saas"]}
-                onPlay={(url) => setActiveVideoUrl(url)}
-              />
-              <TestimonialCard item={TESTIMONIALS["daniel-kim"]} />
-              <TestimonialCard item={TESTIMONIALS["alex-johnson"]} />
-            </Box>
-
-            {/* COLUMN 2 (Center): David Lee + Sarah Mitchell + Jonathan Reed */}
-            <Box className="testi-col-2" sx={{ display: "flex", flexDirection: "column", gap: { xs: 3, md: 2 } }}>
-              <TestimonialCard item={TESTIMONIALS["david-lee"]} />
-              <TestimonialCard item={TESTIMONIALS["sarah-mitchell"]} />
-              <TestimonialCard item={TESTIMONIALS["jonathan-reed"]} />
-            </Box>
-
-            {/* COLUMN 3 (Right): Michael Tran + Video 2 + Laura Martinez */}
-            <Box className="testi-col-3" sx={{ display: "flex", flexDirection: "column", gap: { xs: 3, md: 2 } }}>
-              <TestimonialCard item={TESTIMONIALS["michael-tran"]} />
-              <VideoCard
-                item={VIDEO_CARDS["how-puno"]}
-                onPlay={(url) => setActiveVideoUrl(url)}
-              />
-              <TestimonialCard item={TESTIMONIALS["laura-martinez"]} />
-            </Box>
-          </Box>
-        </Container>
-      )}
 
       {/* Detail Dialog Modal for Testimonial Review */}
       <Dialog
