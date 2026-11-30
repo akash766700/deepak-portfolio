@@ -96,6 +96,7 @@ export default function AboutStatementSection() {
         bgcolor: "transparent",
         pt: { xs: 8, sm: 10, md: 12 },
         pb: { xs: 6, sm: 8, md: 10 },
+        scrollMarginTop: { xs: "90px", md: "115px" },
         overflow: "hidden",
       }}
     >

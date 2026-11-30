@@ -107,6 +107,7 @@ export default function TechnologyEcosystemSection() {
         position: "relative",
         zIndex: 1,
         py: { xs: 7, sm: 9, md: 12 },
+        scrollMarginTop: { xs: "90px", md: "115px" },
         width: "100%",
         overflowX: "hidden",
         display: "flex",

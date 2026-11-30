@@ -9,6 +9,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { PRICING_DATA } from "@/assets/Generic-data";
 import ReflectiveCard from "@/components/widgets/ReflectiveCard";
+import StarBorder from "@/components/widgets/StarBorder";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -516,32 +517,40 @@ export default function PricingSection() {
                     ))}
                   </Box>
 
-                  {/* CTA Button */}
-                  <Button
-                    component="a"
-                    href="#contact"
-                    fullWidth
-                    sx={{
-                      mt: 4,
-                      height: 52,
-                      borderRadius: "999px",
-                      bgcolor: "#1A1A1A",
-                      color: "#FFFFFF",
-                      fontFamily: "Inter, sans-serif",
-                      fontSize: "14px",
-                      fontWeight: 600,
-                      textTransform: "none",
-                      boxShadow: "0 4px 14px rgba(0,0,0,0.12)",
-                      transition: "all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)",
-                      "&:hover": {
-                        bgcolor: "#000000",
-                        transform: "translateY(-2px)",
-                        boxShadow: "0 8px 24px rgba(0,0,0,0.22)",
-                      },
-                    }}
+                  {/* CTA Button with StarBorder */}
+                  <StarBorder
+                    as="div"
+                    duration={5.5}
+                    thickness={2.4}
+                    radius={999}
+                    glow={1.0}
+                    hover="lap"
+                    theme="dark"
+                    sx={{ width: "100%", mt: 4 }}
                   >
-                    {PRICING_DATA.plan1.ctaText}
-                  </Button>
+                    <Button
+                      component="a"
+                      href="#contact"
+                      fullWidth
+                      sx={{
+                        height: 52,
+                        borderRadius: "999px",
+                        bgcolor: "#1A1A1A",
+                        color: "#FFFFFF",
+                        fontFamily: "Inter, sans-serif",
+                        fontSize: "14px",
+                        fontWeight: 600,
+                        textTransform: "none",
+                        boxShadow: "0 4px 14px rgba(0,0,0,0.12)",
+                        transition: "all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)",
+                        "&:hover": {
+                          bgcolor: "#000000",
+                        },
+                      }}
+                    >
+                      {PRICING_DATA.plan1.ctaText}
+                    </Button>
+                  </StarBorder>
                 </Box>
               </Box>
             </ReflectiveCard>
@@ -749,36 +758,41 @@ export default function PricingSection() {
                     ))}
                   </Box>
 
-                  {/* CTA Button with Iridescent Glow */}
-                  <Button
-                    component="a"
-                    href="#contact"
-                    fullWidth
-                    sx={{
-                      mt: 4,
-                      height: 52,
-                      borderRadius: "999px",
-                      bgcolor: "#1A1A1A",
-                      color: "#FFFFFF",
-                      fontFamily: "Inter, sans-serif",
-                      fontSize: "14px",
-                      fontWeight: 600,
-                      textTransform: "none",
-                      boxShadow:
-                        "0 4px 20px rgba(0,0,0,0.18), 0 0 30px rgba(205, 175, 255, 0.4)",
-                      position: "relative",
-                      overflow: "hidden",
-                      transition: "all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)",
-                      "&:hover": {
-                        bgcolor: "#000000",
-                        transform: "translateY(-2px)",
-                        boxShadow:
-                          "0 8px 28px rgba(0,0,0,0.28), 0 0 40px rgba(205, 175, 255, 0.6)",
-                      },
-                    }}
+                  {/* CTA Button with Iridescent Glow & StarBorder */}
+                  <StarBorder
+                    as="div"
+                    duration={5.5}
+                    thickness={2.4}
+                    radius={999}
+                    glow={1.0}
+                    hover="lap"
+                    theme="dark"
+                    sx={{ width: "100%", mt: 4 }}
                   >
-                    {PRICING_DATA.plan2.ctaText}
-                  </Button>
+                    <Button
+                      component="a"
+                      href="#contact"
+                      fullWidth
+                      sx={{
+                        height: 52,
+                        borderRadius: "999px",
+                        bgcolor: "#1A1A1A",
+                        color: "#FFFFFF",
+                        fontFamily: "Inter, sans-serif",
+                        fontSize: "14px",
+                        fontWeight: 600,
+                        textTransform: "none",
+                        boxShadow:
+                          "0 4px 20px rgba(0,0,0,0.18), 0 0 30px rgba(205, 175, 255, 0.4)",
+                        transition: "all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)",
+                        "&:hover": {
+                          bgcolor: "#000000",
+                        },
+                      }}
+                    >
+                      {PRICING_DATA.plan2.ctaText}
+                    </Button>
+                  </StarBorder>
                 </Box>
               </Box>
             </ReflectiveCard>
@@ -906,34 +920,42 @@ export default function PricingSection() {
             {PRICING_DATA.consultation.subtitle}
           </Typography>
 
-          {/* CTA Pill Button */}
-          <Button
-            component="a"
-            href="#contact"
-            sx={{
-              height: 52,
-              borderRadius: "999px",
-              bgcolor: "#1A1A1A",
-              color: "#FFFFFF",
-              fontFamily: "Inter, sans-serif",
-              fontSize: "14px",
-              fontWeight: 600,
-              textTransform: "none",
-              px: { xs: 3.5, md: 4 },
-              boxShadow: "0 4px 18px rgba(0,0,0,0.18)",
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 1.2,
-              transition: "all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)",
-              "&:hover": {
-                bgcolor: "#000000",
-                transform: "scale(1.03)",
-                boxShadow: "0 8px 28px rgba(0,0,0,0.28)",
-              },
-            }}
+          {/* CTA Pill Button with StarBorder */}
+          <StarBorder
+            as="div"
+            duration={5.5}
+            thickness={2.4}
+            radius={999}
+            glow={1.0}
+            hover="lap"
+            theme="dark"
           >
-            {PRICING_DATA.consultation.buttonText} →
-          </Button>
+            <Button
+              component="a"
+              href="#contact"
+              sx={{
+                height: 52,
+                borderRadius: "999px",
+                bgcolor: "#1A1A1A",
+                color: "#FFFFFF",
+                fontFamily: "Inter, sans-serif",
+                fontSize: "14px",
+                fontWeight: 600,
+                textTransform: "none",
+                px: { xs: 3.5, md: 4 },
+                boxShadow: "0 4px 18px rgba(0,0,0,0.18)",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 1.2,
+                transition: "all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)",
+                "&:hover": {
+                  bgcolor: "#000000",
+                },
+              }}
+            >
+              {PRICING_DATA.consultation.buttonText} →
+            </Button>
+          </StarBorder>
         </Box>
       </Container>
     </Box>

@@ -177,7 +177,7 @@ export const ABOUT_STATEMENT_DATA = {
 // 5. WHY CHOOSE SECTION CONTENT
 // ============================================================================
 export const WHY_CHOOSE_DATA = {
-  badgeNumber: "002",
+  badgeNumber: "003",
   badgeLabel: "WHY CHOOSE ME?",
   title: "Why Choose Me?",
   cards: [
@@ -209,7 +209,7 @@ export const WHY_CHOOSE_DATA = {
 // 6. CAPABILITIES SECTION CONTENT
 // ============================================================================
 export const CAPABILITIES_DATA = {
-  badgeNumber: "003",
+  badgeNumber: "002",
   badgeLabel: "CAPABILITIES",
   title: "Our Financial & Automation Services",
   card1: {
@@ -578,7 +578,7 @@ export const PRICING_DATA = {
 // 12. FAQS SECTION CONTENT
 // ============================================================================
 export const FAQS_DATA = {
-  badgeNumber: "010",
+  badgeNumber: "009",
   badgeLabel: "FAQS",
   title: "Frequently Asked Questions",
   items: [

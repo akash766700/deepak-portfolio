@@ -348,6 +348,7 @@ export default function ProcessStepperSection() {
         position: "relative",
         width: "100%",
         py: { xs: 6, sm: 8, md: 10 },
+        scrollMarginTop: { xs: "90px", md: "115px" },
         bgcolor: "transparent",
         display: "flex",
         flexDirection: "column",

@@ -231,7 +231,9 @@ export default function CaseStudiesSection() {
       sx={{
         position: "relative",
         zIndex: 1,
-        py: { xs: 6, sm: 8, md: 10 },
+        pt: { xs: 8, sm: 10, md: 12 },
+        pb: { xs: 9, sm: 12, md: 16 },
+        scrollMarginTop: { xs: "90px", md: "115px" },
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
@@ -332,7 +334,7 @@ export default function CaseStudiesSection() {
             sx={{
               display: { xs: "none", md: "flex" },
               position: "absolute",
-              left: -64,
+              left: { md: -24, lg: -54, xl: -64 },
               top: "50%",
               transform: "translateY(-50%)",
               zIndex: 10,
@@ -367,7 +369,7 @@ export default function CaseStudiesSection() {
             sx={{
               display: { xs: "none", md: "flex" },
               position: "absolute",
-              right: -64,
+              right: { md: -24, lg: -54, xl: -64 },
               top: "50%",
               transform: "translateY(-50%)",
               zIndex: 10,

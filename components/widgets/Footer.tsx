@@ -13,6 +13,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { FOOTER_DATA } from "@/assets/Generic-data";
 import { attachCard3DTilt } from "@/utils/gsapCardTilt";
+import StarBorder from "@/components/widgets/StarBorder";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -400,37 +401,44 @@ export default function Footer() {
               }}
             />
 
-            {/* Submit Button */}
+            {/* Submit Button with StarBorder */}
             <Box sx={{ display: "flex", justifyContent: "center", mt: 2 }}>
-              <Button
-                className="footer-form-field"
-                type="submit"
-                sx={{
-                  minWidth: 190,
-                  height: 52,
-                  borderRadius: "999px",
-                  bgcolor: "#000000",
-                  color: "#FFFFFF",
-                  fontFamily: "Inter, sans-serif",
-                  fontSize: "14.5px",
-                  fontWeight: 600,
-                  textTransform: "none",
-                  px: 4,
-                  boxShadow:
-                    "0 4px 16px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.3)",
-                  transition: "all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)",
-                  "&:hover": {
-                    bgcolor: "#111111",
-                    transform: "translateY(-2px)",
-                    boxShadow:
-                      "0 8px 24px rgba(0, 0, 0, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.4)",
-                  },
-                }}
+              <StarBorder
+                as="div"
+                duration={5.5}
+                thickness={2.4}
+                radius={999}
+                glow={1.0}
+                hover="lap"
+                theme="dark"
               >
-                {submitted
-                  ? FOOTER_DATA.form.submittedButtonText
-                  : FOOTER_DATA.form.submitButtonText}
-              </Button>
+                <Button
+                  className="footer-form-field"
+                  type="submit"
+                  sx={{
+                    minWidth: 190,
+                    height: 52,
+                    borderRadius: "999px",
+                    bgcolor: "#000000",
+                    color: "#FFFFFF",
+                    fontFamily: "Inter, sans-serif",
+                    fontSize: "14.5px",
+                    fontWeight: 600,
+                    textTransform: "none",
+                    px: 4,
+                    boxShadow:
+                      "0 4px 16px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.3)",
+                    transition: "all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)",
+                    "&:hover": {
+                      bgcolor: "#111111",
+                    },
+                  }}
+                >
+                  {submitted
+                    ? FOOTER_DATA.form.submittedButtonText
+                    : FOOTER_DATA.form.submitButtonText}
+                </Button>
+              </StarBorder>
             </Box>
           </Box>
         </Box>

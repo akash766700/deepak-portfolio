@@ -8,6 +8,7 @@ import Collapse from "@mui/material/Collapse";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { FAQS_DATA } from "@/assets/Generic-data";
+import StarBorder from "@/components/widgets/StarBorder";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -93,6 +94,7 @@ export default function FAQSection() {
         position: "relative",
         zIndex: 1,
         py: { xs: 6, sm: 8, md: 10 },
+        scrollMarginTop: { xs: "90px", md: "115px" },
         width: "100%",
         display: "flex",
         flexDirection: "column",
@@ -403,53 +405,61 @@ export default function FAQSection() {
             Have any other questions?
           </Typography>
 
-          {/* Contact Us Pill Button */}
-          <Box
-            component="a"
-            href="#contact"
-            sx={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 1,
-              px: 2.5,
-              py: 0.9,
-              borderRadius: "999px",
-              bgcolor: "rgba(255, 255, 255, 0.85)",
-              backdropFilter: "blur(10px)",
-              WebkitBackdropFilter: "blur(10px)",
-              border: "1px solid rgba(0, 0, 0, 0.08)",
-              boxShadow: "0 2px 8px rgba(0, 0, 0, 0.04)",
-              color: "#1A1A1A",
-              textDecoration: "none",
-              fontFamily: "Inter, sans-serif",
-              fontSize: "14px",
-              fontWeight: 600,
-              transition: "all 0.25s ease",
-              "&:hover": {
-                bgcolor: "#FFFFFF",
-                transform: "scale(1.04)",
-                boxShadow: "0 4px 14px rgba(0, 0, 0, 0.08)",
-              },
-            }}
+          {/* Contact Us Pill Button with StarBorder */}
+          <StarBorder
+            as="div"
+            duration={5.5}
+            thickness={2.4}
+            radius={999}
+            glow={0.8}
+            hover="lap"
+            theme="light"
           >
-            <span>Contact Us</span>
             <Box
+              component="a"
+              href="#contact"
               sx={{
-                width: 22,
-                height: 22,
-                borderRadius: "50%",
-                bgcolor: "#E6E6E6",
-                display: "flex",
+                display: "inline-flex",
                 alignItems: "center",
-                justifyContent: "center",
-                fontSize: "12px",
+                gap: 1,
+                px: 2.5,
+                py: 0.9,
+                borderRadius: "999px",
+                bgcolor: "rgba(255, 255, 255, 0.95)",
+                backdropFilter: "blur(10px)",
+                WebkitBackdropFilter: "blur(10px)",
+                border: "none",
+                boxShadow: "0 2px 8px rgba(0, 0, 0, 0.04)",
                 color: "#1A1A1A",
-                fontWeight: 700,
+                textDecoration: "none",
+                fontFamily: "Inter, sans-serif",
+                fontSize: "14px",
+                fontWeight: 600,
+                transition: "all 0.25s ease",
+                "&:hover": {
+                  bgcolor: "#FFFFFF",
+                },
               }}
             >
-              →
+              <span>Contact Us</span>
+              <Box
+                sx={{
+                  width: 22,
+                  height: 22,
+                  borderRadius: "50%",
+                  bgcolor: "#E6E6E6",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: "12px",
+                  color: "#1A1A1A",
+                  fontWeight: 700,
+                }}
+              >
+                →
+              </Box>
             </Box>
-          </Box>
+          </StarBorder>
         </Box>
       </Container>
     </Box>

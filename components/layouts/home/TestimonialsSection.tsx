@@ -456,6 +456,7 @@ export default function TestimonialsSection() {
         position: "relative",
         zIndex: 1,
         py: { xs: 10, sm: 13, md: 17 },
+        scrollMarginTop: { xs: "90px", md: "115px" },
         width: "100%",
         display: "flex",
         flexDirection: "column",

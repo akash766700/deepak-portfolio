@@ -7,6 +7,7 @@ import Button from "@mui/material/Button";
 import Fade from "@mui/material/Fade";
 import { Colors } from "@/utils/enum";
 import { NAV_LINKS_COL1, NAV_LINKS_COL2, PROFILE_DATA } from "@/assets/Generic-data";
+import StarBorder from "@/components/widgets/StarBorder";
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -264,34 +265,42 @@ export default function Navbar() {
                 </Typography>
               </Box>
 
-              {/* CTA Pill Button (White with subtle depth so it floats on transparent glass) */}
-              <Button
-                onClick={() => handleScrollTo("#contact")}
-                sx={{
-                  height: { xs: 42, md: 54 },
-                  bgcolor: "#FFFFFF",
-                  color: "#0F172A",
-                  borderRadius: "999px",
-                  px: { xs: 2.2, md: 3 },
-                  py: 0,
-                  fontSize: { xs: "14px", md: "16px" },
-                  fontWeight: 600,
-                  letterSpacing: "-0.02em",
-                  textTransform: "none",
-                  fontFamily: "var(--font-outfit), var(--font-geist-sans), sans-serif",
-                  lineHeight: 1,
-                  border: "1px solid rgba(15, 23, 42, 0.08)",
-                  boxShadow: "0 4px 12px rgba(0, 0, 0, 0.08)",
-                  transition: "all 0.2s ease-in-out",
-                  "&:hover": {
-                    bgcolor: "#F8FAFC",
-                    transform: "scale(1.02)",
-                    boxShadow: "0 6px 16px rgba(0, 0, 0, 0.12)",
-                  },
-                }}
+              {/* CTA Pill Button (Wrapped with StarBorder) */}
+              <StarBorder
+                as="div"
+                duration={5.5}
+                thickness={2.4}
+                radius={9999}
+                glow={0.8}
+                hover="lap"
+                theme="light"
               >
-                {PROFILE_DATA.ctaText}
-              </Button>
+                <Button
+                  onClick={() => handleScrollTo("#contact")}
+                  sx={{
+                    height: { xs: 42, md: 54 },
+                    bgcolor: "#FFFFFF",
+                    color: "#0F172A",
+                    borderRadius: "999px",
+                    px: { xs: 2.2, md: 3 },
+                    py: 0,
+                    fontSize: { xs: "14px", md: "16px" },
+                    fontWeight: 600,
+                    letterSpacing: "-0.02em",
+                    textTransform: "none",
+                    fontFamily: "var(--font-outfit), var(--font-geist-sans), sans-serif",
+                    lineHeight: 1,
+                    border: "none",
+                    boxShadow: "0 4px 12px rgba(0, 0, 0, 0.08)",
+                    transition: "all 0.2s ease-in-out",
+                    "&:hover": {
+                      bgcolor: "#F8FAFC",
+                    },
+                  }}
+                >
+                  {PROFILE_DATA.ctaText}
+                </Button>
+              </StarBorder>
             </Box>
           </Box>
 

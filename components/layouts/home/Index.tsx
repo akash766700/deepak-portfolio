@@ -50,8 +50,8 @@ export default function HomeLayout() {
       <Navbar />
       <HeroSection />
       <AboutStatementSection />
-      <WhyChooseSection />
       <CapabilitiesSection />
+      <WhyChooseSection />
       <ProcessStepperSection />
       <CaseStudiesSection />
       <TechnologyEcosystemSection />
