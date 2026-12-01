@@ -71,7 +71,7 @@ export default function Navbar() {
             position: "relative",
             display: "inline-flex",
             alignItems: "center",
-            gap: 1, // 8px gap between logo and action capsule
+            gap: { xs: 0.75, sm: 1 }, // Tight balanced gap on small phones, 8px on sm+
             pointerEvents: "auto",
           }}
         >
@@ -173,9 +173,9 @@ export default function Navbar() {
                   "inset 0 1.5px 2px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 2px 0 rgba(201, 170, 255, 0.16)",
                 display: "flex",
                 alignItems: "center",
-                pl: { xs: 1.8, md: 2.8 },
-                pr: { xs: 0.6, md: "5px" },
-                gap: { xs: 1.5, md: 3 }, // 24px gap between menu & CTA
+                pl: { xs: 1.2, sm: 1.8, md: 2.8 },
+                pr: { xs: 0.5, sm: 0.6, md: "5px" },
+                gap: { xs: 0.75, sm: 1.5, md: 3 }, // Balanced gap across 320px mobile to desktop
               }}
             >
               {/* Menu Toggle Button */}
@@ -194,7 +194,7 @@ export default function Navbar() {
                   alignItems: "center",
                   gap: 1.2,
                   cursor: "pointer",
-                  px: { xs: 1.2, md: 1.6 },
+                  px: { xs: 0.9, sm: 1.2, md: 1.6 },
                   py: { xs: 0.6, md: 0.8 },
                   color: "#0F172A",
                   transition: "all 0.2s ease",
@@ -278,16 +278,17 @@ export default function Navbar() {
                 <Button
                   onClick={() => handleScrollTo("#contact")}
                   sx={{
-                    height: { xs: 42, md: 54 },
+                    height: { xs: 40, sm: 42, md: 54 },
                     bgcolor: "#FFFFFF",
                     color: "#0F172A",
                     borderRadius: "999px",
-                    px: { xs: 2.2, md: 3 },
+                    px: { xs: 1.6, sm: 2.2, md: 3 },
                     py: 0,
-                    fontSize: { xs: "14px", md: "16px" },
+                    fontSize: { xs: "13px", sm: "14px", md: "16px" },
                     fontWeight: 600,
                     letterSpacing: "-0.02em",
                     textTransform: "none",
+                    whiteSpace: "nowrap",
                     fontFamily: "var(--font-outfit), var(--font-geist-sans), sans-serif",
                     lineHeight: 1,
                     border: "none",
@@ -335,7 +336,7 @@ export default function Navbar() {
                   backdropFilter: "blur(36px) saturate(200%)",
                   WebkitBackdropFilter: "blur(36px) saturate(200%)",
                   boxShadow: "inset 0 1px 1px 0 rgba(255, 255, 255, 0.7)",
-                  p: { xs: 3.5, sm: 4.5 },
+                  p: { xs: 2.8, sm: 3.5, md: 4.5 },
                   boxSizing: "border-box",
                 }}
               >
@@ -343,8 +344,8 @@ export default function Navbar() {
                 sx={{
                   display: "grid",
                   gridTemplateColumns: "1fr 1fr",
-                  columnGap: 5,
-                  rowGap: 2.8,
+                  columnGap: { xs: 2.5, sm: 5 },
+                  rowGap: { xs: 2.2, sm: 2.8 },
                 }}
               >
                 {/* Column 1 */}

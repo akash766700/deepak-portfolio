@@ -333,7 +333,7 @@ export default function PricingSection() {
             <ReflectiveCard
               theme="light"
               tint="#F2F2F2"
-              radius={56}
+              radius={36}
               contentPadding={0}
               metalness={0.15}
               roughness={0.5}
@@ -561,7 +561,7 @@ export default function PricingSection() {
             <ReflectiveCard
               theme="light"
               tint="#FFFFFF"
-              radius={56}
+              radius={36}
               contentPadding={0}
               metalness={0.2}
               roughness={0.4}
@@ -939,10 +939,11 @@ export default function PricingSection() {
                 bgcolor: "#1A1A1A",
                 color: "#FFFFFF",
                 fontFamily: "Inter, sans-serif",
-                fontSize: "14px",
+                fontSize: { xs: "13px", sm: "14px" },
                 fontWeight: 600,
                 textTransform: "none",
-                px: { xs: 3.5, md: 4 },
+                whiteSpace: "nowrap",
+                px: { xs: 2.5, sm: 3.5, md: 4 },
                 boxShadow: "0 4px 18px rgba(0,0,0,0.18)",
                 display: "inline-flex",
                 alignItems: "center",

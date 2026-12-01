@@ -334,7 +334,7 @@ export default function CaseStudiesSection() {
             sx={{
               display: { xs: "none", md: "flex" },
               position: "absolute",
-              left: { md: -24, lg: -54, xl: -64 },
+              left: { md: 10, lg: -28, xl: -64 },
               top: "50%",
               transform: "translateY(-50%)",
               zIndex: 10,
@@ -369,7 +369,7 @@ export default function CaseStudiesSection() {
             sx={{
               display: { xs: "none", md: "flex" },
               position: "absolute",
-              right: { md: -24, lg: -54, xl: -64 },
+              right: { md: 10, lg: -28, xl: -64 },
               top: "50%",
               transform: "translateY(-50%)",
               zIndex: 10,
@@ -531,8 +531,9 @@ export default function CaseStudiesSection() {
                 sx={{
                   display: "flex",
                   flexDirection: "row",
+                  flexWrap: { xs: "wrap", sm: "nowrap" },
                   alignItems: "flex-end",
-                  gap: { xs: 1.5, sm: 3, md: 4 },
+                  gap: { xs: 2, sm: 3, md: 4 },
                   pt: { xs: 3, sm: 4, md: 0 },
                   borderTop: { xs: "1px solid rgba(0, 0, 0, 0.06)", md: "none" },
                 }}
@@ -541,7 +542,7 @@ export default function CaseStudiesSection() {
                   <Box
                     key={idx}
                     sx={{
-                      flex: 1,
+                      flex: { xs: "1 1 84px", sm: 1 },
                       display: "flex",
                       flexDirection: "column",
                       gap: 0.5,

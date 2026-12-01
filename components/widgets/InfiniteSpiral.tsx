@@ -112,6 +112,11 @@ export default function InfiniteSpiral<T = any>({
     window.addEventListener("scroll", handleScroll, { passive: true });
 
     const render = (time: number) => {
+      if (!visibleRef.current && !draggingRef.current) {
+        previousTime = time;
+        frameId = requestAnimationFrame(render);
+        return;
+      }
       const delta = Math.min((time - previousTime) / 1000, 0.05);
       previousTime = time;
       const autoEnabled = animationMode === "auto" || animationMode === "all";
@@ -150,8 +155,9 @@ export default function InfiniteSpiral<T = any>({
         width / (effectiveCardWidth * 3.0),
         height / (effectiveCardHeight * 2.8)
       );
-      const responsiveRadius =
-        Math.min(radius, Math.max(80, width * 0.44)) * (isMobile ? 0.82 : Math.max(fit, 0.9));
+      const responsiveRadius = isMobile
+        ? Math.min(radius, Math.max(48, width * 0.24))
+        : Math.min(radius, Math.max(80, width * 0.44)) * Math.max(fit, 0.9);
       const fadeStart = clamp(1 - edgeFade, 0, 0.98);
       const turnSize = Math.max(cardsPerTurn, 1);
 

@@ -84,6 +84,8 @@ export default function TechStackConvergence({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const hoveredIdxRef = useRef<number | null>(null);
+  hoveredIdxRef.current = hoveredIdx;
   const [containerSize, setContainerSize] = useState({ width: 1000, height: 560 });
   const [mousePos, setMousePos] = useState({ x: 500, y: 280 });
   const [isMouseInside, setIsMouseInside] = useState(false);
@@ -124,14 +126,14 @@ export default function TechStackConvergence({
 
     // Responsive offsets with perfectly balanced visual margins on both sides
     const isMobile = w < 640;
-    const nodeRadius = isMobile ? 22 : 26;
-    const hubRadius = isMobile ? 38 : 46;
+    const nodeRadius = isMobile ? 21 : 26;
+    const hubRadius = isMobile ? 36 : 46;
 
     // Outer radar ring radius around hub (Ring 3 extends hubRadius + 46px)
-    const outerRingRadius = hubRadius + (isMobile ? 36 : 46);
+    const outerRingRadius = hubRadius + 48;
 
-    // Identical visual margin on both left and right edges (40px desktop, 24px mobile)
-    const visualMargin = isMobile ? 24 : 40;
+    // Balanced margin on left and right edges (keeps Ring 3 completely unclipped on 320px+ phones!)
+    const visualMargin = isMobile ? 18 : 40;
 
     // Left nodes center position:
     const nodeX = visualMargin + nodeRadius;
@@ -155,16 +157,25 @@ export default function TechStackConvergence({
     return { w, h, nodes, hubX, hubY, hubRadius, nodeRadius };
   }, [containerSize, icons, n]);
 
-  // Canvas Beam Animation Loop
+  // Canvas Beam Animation Loop (Viewport-gated + zero per-frame bitmap reallocation!)
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const container = containerRef.current;
+    if (!canvas || !container) return;
 
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let animId: number;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let animId = 0;
+    let isVisible = true;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+
+    // Resize canvas bitmap strictly when layout size changes (NEVER inside 60fps loop!)
+    const w = layout.w;
+    const h = layout.h;
+    canvas.width = Math.max(1, Math.floor(w * dpr));
+    canvas.height = Math.max(1, Math.floor(h * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     // Initialize laser pulses for each curve
     const defaultPalette = [
@@ -206,7 +217,8 @@ export default function TechStackConvergence({
       p1: { x: number; y: number },
       p2: { x: number; y: number },
       p3: { x: number; y: number },
-      t: number
+      t: number,
+      out: { x: number; y: number }
     ) => {
       const mt = 1 - t;
       const mt2 = mt * mt;
@@ -214,27 +226,28 @@ export default function TechStackConvergence({
       const t2 = t * t;
       const t3 = t2 * t;
 
-      return {
-        x: mt3 * p0.x + 3 * mt2 * t * p1.x + 3 * mt * t2 * p2.x + t3 * p3.x,
-        y: mt3 * p0.y + 3 * mt2 * t * p1.y + 3 * mt * t2 * p2.y + t3 * p3.y,
-      };
+      out.x = mt3 * p0.x + 3 * mt2 * t * p1.x + 3 * mt * t2 * p2.x + t3 * p3.x;
+      out.y = mt3 * p0.y + 3 * mt2 * t * p1.y + 3 * mt * t2 * p2.y + t3 * p3.y;
     };
 
-    let sparks: { x: number; y: number; color: string; alpha: number; size: number }[] = [];
+    const pt0 = { x: 0, y: 0 };
+    const pt1 = { x: 0, y: 0 };
+    const headPt = { x: 0, y: 0 };
+    const sparks: { x: number; y: number; color: string; alpha: number; size: number }[] = [];
 
     const render = () => {
-      const w = layout.w;
-      const h = layout.h;
+      if (!isVisible || document.hidden) {
+        animId = 0;
+        return;
+      }
 
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.scale(dpr, dpr);
       ctx.clearRect(0, 0, w, h);
 
       const hubX = layout.hubX;
       const hubY = layout.hubY;
       const hubLandingX = hubX - layout.hubRadius;
+      const activeHover = hoveredIdxRef.current;
+      const hasHover = activeHover !== null;
 
       // 1. Draw Base Faint Static Curves
       for (let i = 0; i < layout.nodes.length; i++) {
@@ -249,8 +262,7 @@ export default function TechStackConvergence({
         const p2 = { x: startX + dx * 0.56, y: hubY };
         const p3 = { x: hubLandingX, y: hubY };
 
-        const isHovered = hoveredIdx === i;
-        const hasHover = hoveredIdx !== null;
+        const isHovered = activeHover === i;
 
         ctx.beginPath();
         ctx.moveTo(p0.x, p0.y);
@@ -260,17 +272,17 @@ export default function TechStackConvergence({
           : hasHover
           ? "rgba(148, 163, 184, 0.10)"
           : "rgba(148, 163, 184, 0.28)";
+        ctx.globalAlpha = 1;
         ctx.lineWidth = isHovered ? 2.8 : 1.4;
         ctx.stroke();
 
-        // 2. Draw Moving Glowing Laser Pulses Along the Curve
+        // 2. Draw Glowing Laser Pulses Using Fast Multi-Pass Alpha Strokes (zero expensive shadowBlur!)
         const linePulses = pulses[i];
         for (const pulse of linePulses) {
           pulse.t += isHovered ? pulse.speed * 1.5 : pulse.speed;
           if (pulse.t >= 1) {
             pulse.t = 0;
-            // Spawn subtle convergence spark at hub entrance
-            if (sparks.length < 40) {
+            if (sparks.length < 28) {
               sparks.push({
                 x: hubLandingX + (Math.random() - 0.5) * 10,
                 y: hubY + (Math.random() - 0.5) * 16,
@@ -285,60 +297,59 @@ export default function TechStackConvergence({
           const tailT = Math.max(0, headT - pulse.length);
 
           if (headT > 0 && tailT < 1) {
-            const steps = 18;
-            ctx.save();
-            ctx.shadowColor = pulse.color;
-            ctx.shadowBlur = isHovered ? 24 : 16;
+            const steps = 12;
+            ctx.lineCap = "round";
+            ctx.strokeStyle = pulse.color;
 
             for (let s = 0; s < steps; s++) {
               const segT0 = tailT + ((headT - tailT) * s) / steps;
               const segT1 = tailT + ((headT - tailT) * (s + 1)) / steps;
 
-              const pt0 = cubicBezier(p0, p1, p2, p3, segT0);
-              const pt1 = cubicBezier(p0, p1, p2, p3, segT1);
+              cubicBezier(p0, p1, p2, p3, segT0, pt0);
+              cubicBezier(p0, p1, p2, p3, segT1, pt1);
 
-              const segAlpha = (s / steps) * (hasHover ? (isHovered ? 1 : 0.25) : 0.95);
+              const ratio = s / steps;
+              const segAlpha = ratio * (hasHover ? (isHovered ? 1 : 0.25) : 0.95);
+              const coreW = (isHovered ? pulse.width * 1.4 : pulse.width) * (0.6 + 0.4 * ratio);
 
+              // Outer luminous halo stroke (replaces heavy GPU shadowBlur)
               ctx.beginPath();
               ctx.moveTo(pt0.x, pt0.y);
               ctx.lineTo(pt1.x, pt1.y);
-              ctx.strokeStyle = pulse.color;
+              ctx.globalAlpha = segAlpha * 0.26;
+              ctx.lineWidth = coreW * 2.5;
+              ctx.stroke();
+
+              // Crisp core beam
               ctx.globalAlpha = segAlpha;
-              ctx.lineWidth = (isHovered ? pulse.width * 1.4 : pulse.width) * (0.6 + 0.4 * (s / steps));
-              ctx.lineCap = "round";
+              ctx.lineWidth = coreW;
               ctx.stroke();
             }
 
-            // White-hot photon head at the leading tip with intense dual-layer aura
-            const headPt = cubicBezier(p0, p1, p2, p3, headT);
+            // Photon head at leading tip with translucent outer halo
+            cubicBezier(p0, p1, p2, p3, headT, headPt);
             ctx.beginPath();
-            ctx.arc(headPt.x, headPt.y, isHovered ? 3.6 : 2.6, 0, Math.PI * 2);
+            ctx.arc(headPt.x, headPt.y, isHovered ? 6.5 : 5.0, 0, Math.PI * 2);
+            ctx.fillStyle = pulse.color;
+            ctx.globalAlpha = (hasHover ? (isHovered ? 1 : 0.4) : 1) * 0.35;
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(headPt.x, headPt.y, isHovered ? 2.8 : 2.1, 0, Math.PI * 2);
             ctx.fillStyle = "#FFFFFF";
             ctx.globalAlpha = hasHover ? (isHovered ? 1 : 0.4) : 1;
-            ctx.shadowColor = pulse.color;
-            ctx.shadowBlur = isHovered ? 14 : 9;
             ctx.fill();
-
-            // Inner intense white core
-            ctx.beginPath();
-            ctx.arc(headPt.x, headPt.y, isHovered ? 1.8 : 1.3, 0, Math.PI * 2);
-            ctx.fillStyle = "#FFFFFF";
-            ctx.fill();
-
-            ctx.restore();
           }
         }
       }
 
-      // 3. Render and Update Convergence Sparks at Hub Entry
+      // 3. Convergence Sparks at Hub Entry
       for (let s = sparks.length - 1; s >= 0; s--) {
         const spark = sparks[s];
         ctx.beginPath();
         ctx.arc(spark.x, spark.y, spark.size, 0, Math.PI * 2);
         ctx.fillStyle = spark.color;
         ctx.globalAlpha = spark.alpha;
-        ctx.shadowColor = spark.color;
-        ctx.shadowBlur = 8;
         ctx.fill();
 
         spark.x += 0.8;
@@ -347,13 +358,48 @@ export default function TechStackConvergence({
 
         if (spark.alpha <= 0) sparks.splice(s, 1);
       }
+      ctx.globalAlpha = 1;
 
       animId = requestAnimationFrame(render);
     };
 
-    render();
-    return () => cancelAnimationFrame(animId);
-  }, [layout, hoveredIdx, icons]);
+    const startLoop = () => {
+      if (!animId && isVisible && !document.hidden) {
+        animId = requestAnimationFrame(render);
+      }
+    };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible) {
+          startLoop();
+        } else if (animId) {
+          cancelAnimationFrame(animId);
+          animId = 0;
+        }
+      },
+      { rootMargin: "150px" }
+    );
+    io.observe(container);
+
+    const onVisibility = () => {
+      if (document.hidden && animId) {
+        cancelAnimationFrame(animId);
+        animId = 0;
+      } else if (!document.hidden && isVisible) {
+        startLoop();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    startLoop();
+    return () => {
+      cancelAnimationFrame(animId);
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [layout, icons]);
 
   return (
     <Box
@@ -461,6 +507,7 @@ export default function TechStackConvergence({
               key={i}
               onMouseEnter={() => setHoveredIdx(i)}
               onMouseLeave={() => setHoveredIdx(null)}
+              onClick={() => setHoveredIdx(isHovered ? null : i)}
               sx={{
                 position: "absolute",
                 left: node.x - node.radius,
@@ -497,12 +544,13 @@ export default function TechStackConvergence({
                 }}
               />
 
-              {/* TOOLTIP PILL ON HOVER (Shows on the LEFT side of the node, NAME ONLY) */}
+              {/* TOOLTIP PILL ON HOVER/TAP (Opens right on mobile/tablet so it never clips off-screen, left on desktop) */}
               {isHovered && (
                 <Box
                   sx={{
                     position: "absolute",
-                    right: "calc(100% + 12px)",
+                    left: { xs: "calc(100% + 10px)", md: "auto" },
+                    right: { xs: "auto", md: "calc(100% + 12px)" },
                     top: "50%",
                     transform: "translateY(-50%)",
                     display: "inline-flex",

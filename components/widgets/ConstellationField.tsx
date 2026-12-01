@@ -72,7 +72,7 @@ export default function ConstellationField({
 
     const resize = () => {
       if (!container || !canvas || !ctx) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       width = container.clientWidth || window.innerWidth;
       height = container.clientHeight || window.innerHeight;
 
@@ -117,7 +117,6 @@ export default function ConstellationField({
 
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
     window.addEventListener("pointerleave", handlePointerLeave, { passive: true });
-    window.addEventListener("scroll", updateRect, { passive: true });
 
     let lastW = width;
     let lastH = height;
@@ -235,22 +234,34 @@ export default function ConstellationField({
       ctx.fill();
 
       ctx.globalAlpha = 1;
-      animId = requestAnimationFrame(animateCanvas);
+      if (!prefersReducedMotion) {
+        animId = requestAnimationFrame(animateCanvas);
+      }
     };
 
     const prefersReducedMotion =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    if (!prefersReducedMotion) {
-      animId = requestAnimationFrame(animateCanvas);
-    }
+    const onVisibility = () => {
+      if (document.hidden && animId) {
+        cancelAnimationFrame(animId);
+        animId = 0;
+      } else if (!document.hidden && !prefersReducedMotion && !animId) {
+        lastTimestamp = performance.now();
+        animId = requestAnimationFrame(animateCanvas);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    // Draw initial Constellation dots & links immediately on mount without waiting a frame
+    animateCanvas(performance.now());
 
     return () => {
       cancelAnimationFrame(animId);
+      document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("pointerleave", handlePointerLeave);
-      window.removeEventListener("scroll", updateRect);
       resizeObserver.disconnect();
     };
   }, [mode, color, speed, size, strokeWidth, length, density, opacity, pointerGravity]);

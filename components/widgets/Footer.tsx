@@ -29,6 +29,27 @@ export default function Footer() {
   const [submitted, setSubmitted] = useState(false);
   const footerRef = useRef<HTMLElement | null>(null);
   const contactCardRef = useRef<HTMLDivElement | null>(null);
+  const bgVideoRef = useRef<HTMLVideoElement | null>(null);
+
+  // Play Footer background video only when approaching footer so initial page load isn't slowed by MP4 download
+  useEffect(() => {
+    const footerEl = footerRef.current;
+    const videoEl = bgVideoRef.current;
+    if (!footerEl || !videoEl) return;
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          videoEl.play().catch(() => {});
+        } else {
+          videoEl.pause();
+        }
+      },
+      { rootMargin: "600px" }
+    );
+    io.observe(footerEl);
+    return () => io.disconnect();
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -151,11 +172,12 @@ export default function Footer() {
           }}
         />
 
-        {/* Video Element */}
+        {/* Video Element (Deferred preload until footer nears viewport) */}
         <Box
+          ref={bgVideoRef}
           component="video"
           src="/assets/footer/footer-bg-video.mp4"
-          autoPlay
+          preload="none"
           loop
           muted
           playsInline
@@ -284,7 +306,7 @@ export default function Footer() {
                 color: "#FFFFFF",
                 px: 2,
                 fontFamily: "Inter, sans-serif",
-                fontSize: "14.5px",
+                fontSize: { xs: "16px", sm: "14.5px" },
                 outline: "none",
                 boxSizing: "border-box",
                 transition: "border-color 0.25s ease, box-shadow 0.25s ease",
@@ -318,7 +340,7 @@ export default function Footer() {
                 color: "#FFFFFF",
                 px: 2,
                 fontFamily: "Inter, sans-serif",
-                fontSize: "14.5px",
+                fontSize: { xs: "16px", sm: "14.5px" },
                 outline: "none",
                 boxSizing: "border-box",
                 transition: "border-color 0.25s ease, box-shadow 0.25s ease",
@@ -352,7 +374,7 @@ export default function Footer() {
                 color: "#FFFFFF",
                 px: 2,
                 fontFamily: "Inter, sans-serif",
-                fontSize: "14.5px",
+                fontSize: { xs: "16px", sm: "14.5px" },
                 outline: "none",
                 boxSizing: "border-box",
                 transition: "border-color 0.25s ease, box-shadow 0.25s ease",
@@ -386,7 +408,7 @@ export default function Footer() {
                 color: "#FFFFFF",
                 p: 2,
                 fontFamily: "Inter, sans-serif",
-                fontSize: "14.5px",
+                fontSize: { xs: "16px", sm: "14.5px" },
                 outline: "none",
                 resize: "vertical",
                 boxSizing: "border-box",

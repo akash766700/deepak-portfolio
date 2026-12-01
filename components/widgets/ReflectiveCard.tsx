@@ -812,6 +812,24 @@ const ReflectiveCard = ({
   const wakeRef = useRef<(() => void) | null>(null);
   const errorRef = useRef(onWebcamError);
   const [generation, setGeneration] = useState(0);
+  const [nearViewport, setNearViewport] = useState(false);
+
+  // Only compile WebGL shaders once card approaches viewport (avoids page-load shader freeze!)
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setNearViewport(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "650px" }
+    );
+    io.observe(root);
+    return () => io.disconnect();
+  }, []);
 
   const palette = theme === "light" ? "light" : "dark";
   const settings: Settings = {
@@ -852,6 +870,7 @@ const ReflectiveCard = ({
   }, []);
 
   useEffect(() => {
+    if (!nearViewport) return;
     const root = rootRef.current;
     const body = bodyRef.current;
     const canvas = canvasRef.current;
@@ -952,7 +971,7 @@ const ReflectiveCard = ({
     const applyResize = () => {
       size.width = body.offsetWidth;
       size.height = body.offsetHeight;
-      size.scale = Math.min(window.devicePixelRatio || 1, 2);
+      size.scale = Math.min(window.devicePixelRatio || 1, 1.5);
       const w = Math.max(1, Math.round(size.width * size.scale));
       const h = Math.max(1, Math.round(size.height * size.scale));
       if (canvas.width !== w || canvas.height !== h) {
@@ -1186,7 +1205,7 @@ const ReflectiveCard = ({
       }
       renderer?.dispose();
     };
-  }, [generation]);
+  }, [generation, nearViewport]);
 
   useEffect(() => {
     const video = videoRef.current;

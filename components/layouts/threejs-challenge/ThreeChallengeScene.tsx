@@ -81,8 +81,8 @@ export default function ThreeChallengeScene({ sx }: ThreeChallengeSceneProps = {
     const directionalLight = new THREE.DirectionalLight(0xffffff, 1.0);
     directionalLight.position.copy(lightDir);
     directionalLight.castShadow = true;
-    directionalLight.shadow.mapSize.width = 1024;
-    directionalLight.shadow.mapSize.height = 1024;
+    directionalLight.shadow.mapSize.width = 512;
+    directionalLight.shadow.mapSize.height = 512;
     directionalLight.shadow.bias = -0.0002;
     directionalLight.shadow.normalBias = 0.02;
     directionalLight.shadow.camera.near = 0.1;
@@ -331,15 +331,17 @@ export default function ThreeChallengeScene({ sx }: ThreeChallengeSceneProps = {
         camera.setViewOffset(width, height, targetOffset, 0, width, height);
         camera.position.set(0, 0, targetZ);
       } 
-      // On mobile (width < 600), ball is centered below the text
+      // On mobile (width < 600), center cleanly below text and pull back slightly on ultra-narrow viewports
       else {
+        const aspect = width / Math.max(height, 1);
+        const mobileZ = Math.max(4.35, Math.min(5.6, 4.35 * (0.9 / Math.min(aspect, 0.9))));
         camera.clearViewOffset();
-        camera.position.set(0, 0, 3.95);
+        camera.position.set(0, 0, mobileZ);
       }
       controls.update();
       camera.updateProjectionMatrix();
 
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
       renderer.setSize(width, height);
       shadowFrames = 0; // Refresh shadow buffer on viewport shift
     };
@@ -353,11 +355,16 @@ export default function ThreeChallengeScene({ sx }: ThreeChallengeSceneProps = {
     });
     resizeObserver.observe(container);
 
-    // --- 12. Animation Loop ---
-    let animId: number;
+    // --- 12. Animation Loop (Paused automatically off-screen / hidden tab -> 0% idle GPU!) ---
+    let animId = 0;
+    let isVisible = true;
     let prevTime = performance.now();
 
     const animate = (time: number) => {
+      if (!isVisible || document.hidden) {
+        animId = 0;
+        return;
+      }
       animId = requestAnimationFrame(animate);
 
       // Clamp delta time to avoid large jumps if tab is backgrounded
@@ -453,11 +460,47 @@ export default function ThreeChallengeScene({ sx }: ThreeChallengeSceneProps = {
       renderer.render(scene, camera);
     };
 
-    animId = requestAnimationFrame(animate);
+    const startLoop = () => {
+      if (!animId && isVisible && !document.hidden) {
+        prevTime = performance.now();
+        animId = requestAnimationFrame(animate);
+      }
+    };
+
+    // Paint initial frame immediately so Hero Ball never waits behind scroll observers
+    renderer.render(scene, camera);
+
+    const intersectionObserver = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible) {
+          startLoop();
+        } else if (animId) {
+          cancelAnimationFrame(animId);
+          animId = 0;
+        }
+      },
+      { rootMargin: "150px" }
+    );
+    intersectionObserver.observe(container);
+
+    const onVisibility = () => {
+      if (document.hidden && animId) {
+        cancelAnimationFrame(animId);
+        animId = 0;
+      } else if (!document.hidden && isVisible) {
+        startLoop();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    startLoop();
 
     // --- 13. Cleanup ---
     return () => {
       cancelAnimationFrame(animId);
+      intersectionObserver.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("resize", handleResize);
       resizeObserver.disconnect();
       controls.dispose();

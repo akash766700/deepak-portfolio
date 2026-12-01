@@ -150,6 +150,7 @@ export default function StarBorder({
         textDecoration: "none",
         color: "inherit",
         overflow: "hidden", // Masks the rotating square to the exact button pill shape
+        contain: "layout paint",
         isolation: "isolate",
         borderRadius: radiusValue,
         transition: "transform 0.25s ease, box-shadow 0.25s ease",
@@ -185,41 +186,21 @@ export default function StarBorder({
         }}
       />
 
-      {/* 2. Soft Ambient Stardust Glow Layer (Symmetrical 700px Square) */}
+      {/* 2. Sharp Rotating Laser Beam Layer (Single Symmetrical 500px Square, GPU-cached transform) */}
       <Box
         className="star-border-beam"
         sx={{
           position: "absolute",
           top: "50%",
           left: "50%",
-          width: 700,
-          height: 700,
-          minWidth: 700,
-          minHeight: 700,
+          width: 500,
+          height: 500,
+          minWidth: 500,
+          minHeight: 500,
           transform: "translate(-50%, -50%)",
           background: navbarRainbowConic,
           animation: `${spinAnimation} ${duration}s linear infinite`,
-          filter: `blur(${Math.max(3, glow * 6)}px)`,
-          opacity: 0.9,
-          pointerEvents: "none",
-          zIndex: 0,
-        }}
-      />
-
-      {/* 3. Sharp Rotating Laser Beam Layer (Symmetrical 700px Square, 100% Uniform across all 4 sides) */}
-      <Box
-        className="star-border-beam"
-        sx={{
-          position: "absolute",
-          top: "50%",
-          left: "50%",
-          width: 700,
-          height: 700,
-          minWidth: 700,
-          minHeight: 700,
-          transform: "translate(-50%, -50%)",
-          background: navbarRainbowConic,
-          animation: `${spinAnimation} ${duration}s linear infinite`,
+          willChange: "transform",
           pointerEvents: "none",
           zIndex: 0,
         }}

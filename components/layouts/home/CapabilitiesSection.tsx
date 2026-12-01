@@ -553,11 +553,11 @@ export default function CapabilitiesSection() {
                   sx={{
                     px: 1.8,
                     py: 0.8,
-                    borderRadius: "9999px",
+                    borderRadius: "20px",
                     bgcolor: "#22252B",
                     color: "#FFFFFF",
                     fontFamily: "var(--font-outfit), sans-serif",
-                    fontSize: "0.76rem",
+                    fontSize: { xs: "0.72rem", sm: "0.76rem" },
                     fontWeight: 500,
                     boxShadow: "0 4px 12px rgba(0, 0, 0, 0.12)",
                   }}
@@ -607,13 +607,13 @@ export default function CapabilitiesSection() {
                   sx={{
                     px: 1.8,
                     py: 0.8,
-                    borderRadius: "9999px",
+                    borderRadius: "20px",
                     bgcolor: "#FFFFFF",
                     color: "#1E293B",
                     border: "1px solid rgba(0, 0, 0, 0.07)",
                     boxShadow: "0 2px 8px rgba(0, 0, 0, 0.04)",
                     fontFamily: "var(--font-outfit), sans-serif",
-                    fontSize: "0.76rem",
+                    fontSize: { xs: "0.72rem", sm: "0.76rem" },
                     fontWeight: 500,
                   }}
                 >
@@ -678,9 +678,9 @@ export default function CapabilitiesSection() {
               <Box
                 sx={{
                   position: "absolute",
-                  left: "8%",
-                  width: 95,
-                  height: 90,
+                  left: { xs: "2%", sm: "8%" },
+                  width: { xs: 80, sm: 95 },
+                  height: { xs: 82, sm: 90 },
                   bgcolor: "rgba(255, 255, 255, 0.85)",
                   borderRadius: "16px",
                   border: "1px solid rgba(0, 0, 0, 0.06)",
@@ -703,9 +703,9 @@ export default function CapabilitiesSection() {
               <Box
                 sx={{
                   position: "absolute",
-                  right: "8%",
-                  width: 95,
-                  height: 90,
+                  right: { xs: "2%", sm: "8%" },
+                  width: { xs: 80, sm: 95 },
+                  height: { xs: 82, sm: 90 },
                   bgcolor: "rgba(255, 255, 255, 0.85)",
                   borderRadius: "16px",
                   border: "1px solid rgba(0, 0, 0, 0.06)",
@@ -729,7 +729,7 @@ export default function CapabilitiesSection() {
                 sx={{
                   position: "relative",
                   zIndex: 2,
-                  width: 146,
+                  width: { xs: 130, sm: 146 },
                   bgcolor: "#FFFFFF",
                   borderRadius: "20px",
                   border: "1.5px solid rgba(0, 0, 0, 0.06)",

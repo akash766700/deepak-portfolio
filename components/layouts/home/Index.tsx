@@ -1,18 +1,20 @@
 import React from "react";
+import dynamic from "next/dynamic";
 import Box from "@mui/material/Box";
 import Navbar from "@/components/widgets/Navbar";
 import ConstellationField from "@/components/widgets/ConstellationField";
 import HeroSection from "./HeroSection";
 import AboutStatementSection from "./AboutStatementSection";
-import WhyChooseSection from "./WhyChooseSection";
-import CapabilitiesSection from "./CapabilitiesSection";
-import ProcessStepperSection from "./ProcessStepperSection";
-import CaseStudiesSection from "./CaseStudiesSection";
-import TechnologyEcosystemSection from "./TechnologyEcosystemSection";
-import TestimonialsSection from "./TestimonialsSection";
-import PricingSection from "./PricingSection";
-import FAQSection from "./FAQSection";
-import Footer from "@/components/widgets/Footer";
+
+const CapabilitiesSection = dynamic(() => import("./CapabilitiesSection"));
+const WhyChooseSection = dynamic(() => import("./WhyChooseSection"));
+const ProcessStepperSection = dynamic(() => import("./ProcessStepperSection"));
+const CaseStudiesSection = dynamic(() => import("./CaseStudiesSection"));
+const TechnologyEcosystemSection = dynamic(() => import("./TechnologyEcosystemSection"));
+const TestimonialsSection = dynamic(() => import("./TestimonialsSection"));
+const PricingSection = dynamic(() => import("./PricingSection"));
+const FAQSection = dynamic(() => import("./FAQSection"));
+const Footer = dynamic(() => import("@/components/widgets/Footer"));
 
 export default function HomeLayout() {
   return (
@@ -21,7 +23,7 @@ export default function HomeLayout() {
       sx={{
         minHeight: "100vh",
         position: "relative",
-        overflowX: "hidden",
+        overflowX: "clip",
         bgcolor: "#FAFBFD",
       }}
     >

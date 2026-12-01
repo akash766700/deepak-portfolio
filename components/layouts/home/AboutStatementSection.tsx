@@ -1,14 +1,13 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import Box from "@mui/material/Box";
 import Container from "@mui/material/Container";
 import Typography from "@mui/material/Typography";
-import Dialog from "@mui/material/Dialog";
-import IconButton from "@mui/material/IconButton";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ABOUT_STATEMENT_DATA } from "@/assets/Generic-data";
+import LanyardBadge from "@/components/widgets/LanyardBadge";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -20,7 +19,6 @@ export default function AboutStatementSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const headlineRef = useRef<HTMLHeadingElement | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
-  const [videoOpen, setVideoOpen] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -50,25 +48,24 @@ export default function AboutStatementSection() {
         );
       }
 
-      // Scroll-driven scale up effect: expands smoothly from small (0.68) to full size (1.0)
+      // Gentle entrance reveal for the 3D Lanyard Badge
       if (cardRef.current) {
         gsap.fromTo(
           cardRef.current,
           {
-            scale: 0.68,
-            y: 40,
+            opacity: 0.2,
+            y: 28,
           },
           {
-            scale: 1.0,
+            opacity: 1,
             y: 0,
-            ease: "power1.out",
+            ease: "power2.out",
             force3D: true,
-            transformOrigin: "center center",
             scrollTrigger: {
               trigger: cardRef.current,
-              start: "top 95%",
-              end: "center 55%",
-              scrub: 0.6,
+              start: "top 92%",
+              end: "center 65%",
+              scrub: 0.5,
             },
           },
         );
@@ -97,7 +94,8 @@ export default function AboutStatementSection() {
         pt: { xs: 8, sm: 10, md: 12 },
         pb: { xs: 6, sm: 8, md: 10 },
         scrollMarginTop: { xs: "90px", md: "115px" },
-        overflow: "hidden",
+        overflow: "visible",
+        zIndex: 5,
       }}
     >
       <Container
@@ -108,7 +106,7 @@ export default function AboutStatementSection() {
           alignItems: "center",
           textAlign: "center",
           position: "relative",
-          zIndex: 2,
+          zIndex: 15,
           px: { xs: 2.5, sm: 4, md: 6 },
         }}
       >
@@ -167,6 +165,7 @@ export default function AboutStatementSection() {
           ref={headlineRef}
           component="h2"
           sx={{
+            position: "relative",
             fontFamily: "var(--font-outfit), sans-serif",
             fontSize: {
               xs: "1.45rem",
@@ -209,281 +208,129 @@ export default function AboutStatementSection() {
         </Typography>
       </Container>
 
-      {/* Bottom Area: Infinite Sliding Marquee (Right to Left) + Center Floating Rounded Card */}
+      {/* Bottom Area: Infinite Sliding Marquee + Screen-Free 3D Lanyard */}
       <Box
         sx={{
           position: "relative",
           width: "100%",
-          mt: { xs: 6, sm: 8, md: 10 },
+          mt: { xs: 3, sm: 4, md: 5 },
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          overflow: "hidden",
+          overflow: "visible",
         }}
       >
-        {/* Infinite Sliding Marquee Track: Right-to-Left Continuous Animation */}
+        {/* Clipped Background Marquee Band (keeps horizontal scrollbars at 0 without clipping Lanyard!) */}
         <Box
           sx={{
             position: "absolute",
-            top: "50%",
-            transform: "translateY(-50%)",
-            width: "max-content",
-            whiteSpace: "nowrap",
-            display: "flex",
-            alignItems: "center",
+            inset: 0,
+            overflow: "hidden",
             pointerEvents: "none",
             zIndex: 1,
-            userSelect: "none",
-            animation: "slideMarquee 58s linear infinite",
-            "@keyframes slideMarquee": {
-              "0%": {
-                transform: "translate3d(0, -50%, 0)",
-              },
-              "100%": {
-                transform: "translate3d(-50%, -50%, 0)",
-              },
-            },
           }}
         >
-          {/* Repeat list twice for seamless infinite looping */}
-          {[
-            ...ABOUT_STATEMENT_DATA.marqueeMetrics,
-            ...ABOUT_STATEMENT_DATA.marqueeMetrics,
-            ...ABOUT_STATEMENT_DATA.marqueeMetrics,
-            ...ABOUT_STATEMENT_DATA.marqueeMetrics,
-          ].map((item, index) => (
-            <Box
-              key={index}
-              sx={{
-                display: "inline-flex",
-                alignItems: "baseline",
-                gap: { xs: 2, sm: 3, md: 4 },
-                mx: { xs: 3, sm: 5, md: 7 },
-              }}
-            >
-              {/* Bold Solid Metric Number (10+, 100%, 5X, etc.) */}
-              <Typography
-                component="span"
-                sx={{
-                  fontFamily: "var(--font-outfit), sans-serif",
-                  fontSize: {
-                    xs: "2.5rem",
-                    sm: "3.8rem",
-                    md: "5.8rem",
-                    lg: "7.2rem",
-                  },
-                  fontWeight: 800,
-                  letterSpacing: "-0.04em",
-                  textTransform: "uppercase",
-                  color: "#0F172A",
-                  lineHeight: 1,
-                }}
-              >
-                {item.value}
-              </Typography>
-
-              {/* Faded Label (YEARS EXPERIENCE, AUDIT COMPLIANCE, etc.) */}
-              <Typography
-                component="span"
-                sx={{
-                  fontFamily: "var(--font-outfit), sans-serif",
-                  fontSize: {
-                    xs: "2.5rem",
-                    sm: "3.8rem",
-                    md: "5.8rem",
-                    lg: "7.2rem",
-                  },
-                  fontWeight: 800,
-                  letterSpacing: "-0.035em",
-                  textTransform: "uppercase",
-                  color: "#CBD1DC",
-                  opacity: 0.95,
-                  lineHeight: 1,
-                }}
-              >
-                {item.label}
-              </Typography>
-            </Box>
-          ))}
-        </Box>
-
-        {/* Center Floating Card: Exact Deep Curved Radius Matching Screenshot */}
-        <Box
-          ref={cardRef}
-          onClick={() => setVideoOpen(true)}
-          sx={{
-            position: "relative",
-            zIndex: 3,
-            width: { xs: "88vw", sm: "62vw", md: "520px", lg: "580px" },
-            height: { xs: "230px", sm: "300px", md: "340px", lg: "370px" },
-            // Deep squircle curvature with hardware antialiasing
-            borderRadius: { xs: "48px", sm: "72px", md: "96px", lg: "106px" },
-            overflow: "hidden",
-            cursor: "pointer",
-            isolation: "isolate",
-            transform: "translate3d(0, 0, 0)",
-            WebkitMaskImage: "-webkit-radial-gradient(white, black)",
-            maskImage: "radial-gradient(white, black)",
-            boxShadow: "none", // 100% Zero shadow - NO grey halos or smudges
-            transition: "all 0.4s cubic-bezier(0.16, 1, 0.3, 1)",
-            "&:hover": {
-              transform: "translateY(-6px) scale(1.02)",
-              boxShadow: "none",
-              "& .play-btn": {
-                transform: "translate(-50%, -50%) scale(1.12)",
-                bgcolor: "rgba(255, 255, 255, 0.75)",
-              },
-            },
-          }}
-        >
-          {/* Card Image: Modern Financial Analytics Laptop & Workspace Setup (No Humans) */}
+          {/* Infinite Sliding Marquee Track: Right-to-Left Continuous Animation */}
           <Box
-            component="img"
-            src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1920&q=95"
-            alt="Modern Financial Intelligence, Laptop & Analytics Setup"
-            sx={{
-              width: "100%",
-              height: "100%",
-              borderRadius: "inherit",
-              display: "block",
-              objectFit: "cover",
-              objectPosition: "center center",
-              filter: "contrast(1.06) saturate(1.08)",
-              transform: "translateZ(0)",
-              WebkitBackfaceVisibility: "hidden",
-              backfaceVisibility: "hidden",
-              imageRendering: "-webkit-optimize-contrast",
-              transition: "transform 0.6s cubic-bezier(0.16, 1, 0.3, 1)",
-              "&:hover": {
-                transform: "scale(1.04) translateZ(0)",
-              },
-            }}
-          />
-
-          {/* Crisp Smooth Border */}
-          <Box
-            sx={{
-              position: "absolute",
-              inset: 0,
-              borderRadius: "inherit",
-              pointerEvents: "none",
-              border: "1px solid rgba(255, 255, 255, 0.85)",
-            }}
-          />
-
-          {/* Center Glassmorphism Play Button */}
-          <Box
-            className="play-btn"
             sx={{
               position: "absolute",
               top: "50%",
-              left: "50%",
-              transform: "translate(-50%, -50%)",
-              width: { xs: 58, sm: 68, md: 74 },
-              height: { xs: 58, sm: 68, md: 74 },
-              borderRadius: "50%",
-              bgcolor: "rgba(255, 255, 255, 0.45)",
-              backdropFilter: "blur(18px)",
-              WebkitBackdropFilter: "blur(18px)",
-              border: "1.5px solid rgba(255, 255, 255, 0.8)",
-              boxShadow: "0 10px 30px rgba(0, 0, 0, 0.16)",
+              transform: "translateY(-50%)",
+              width: "max-content",
+              whiteSpace: "nowrap",
               display: "flex",
               alignItems: "center",
-              justifyContent: "center",
-              transition: "all 0.3s cubic-bezier(0.16, 1, 0.3, 1)",
+              pointerEvents: "none",
+              userSelect: "none",
+              animation: "slideMarquee 58s linear infinite",
+              "@keyframes slideMarquee": {
+                "0%": {
+                  transform: "translate3d(0, -50%, 0)",
+                },
+                "100%": {
+                  transform: "translate3d(-50%, -50%, 0)",
+                },
+              },
             }}
           >
-            {/* Play Triangle Icon */}
-            <Box
-              component="svg"
-              viewBox="0 0 24 24"
-              sx={{
-                width: { xs: 22, sm: 26, md: 28 },
-                height: { xs: 22, sm: 26, md: 28 },
-                fill: "#ffffff",
-                transform: "translateX(2px)",
-                filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.2))",
-              }}
-            >
-              <path d="M8 5v14l11-7z" />
-            </Box>
+            {/* Repeat list twice for seamless infinite looping */}
+            {[
+              ...ABOUT_STATEMENT_DATA.marqueeMetrics,
+              ...ABOUT_STATEMENT_DATA.marqueeMetrics,
+              ...ABOUT_STATEMENT_DATA.marqueeMetrics,
+              ...ABOUT_STATEMENT_DATA.marqueeMetrics,
+            ].map((item, index) => (
+              <Box
+                key={index}
+                sx={{
+                  display: "inline-flex",
+                  alignItems: "baseline",
+                  gap: { xs: 2, sm: 3, md: 4 },
+                  mx: { xs: 3, sm: 5, md: 7 },
+                }}
+              >
+                {/* Bold Solid Metric Number (10+, 100%, 5X, etc.) */}
+                <Typography
+                  component="span"
+                  sx={{
+                    fontFamily: "var(--font-outfit), sans-serif",
+                    fontSize: {
+                      xs: "2.5rem",
+                      sm: "3.8rem",
+                      md: "5.8rem",
+                      lg: "7.2rem",
+                    },
+                    fontWeight: 800,
+                    letterSpacing: "-0.04em",
+                    textTransform: "uppercase",
+                    color: "#0F172A",
+                    lineHeight: 1,
+                  }}
+                >
+                  {item.value}
+                </Typography>
+
+                {/* Faded Label (YEARS EXPERIENCE, AUDIT COMPLIANCE, etc.) */}
+                <Typography
+                  component="span"
+                  sx={{
+                    fontFamily: "var(--font-outfit), sans-serif",
+                    fontSize: {
+                      xs: "2.5rem",
+                      sm: "3.8rem",
+                      md: "5.8rem",
+                      lg: "7.2rem",
+                    },
+                    fontWeight: 800,
+                    letterSpacing: "-0.035em",
+                    textTransform: "uppercase",
+                    color: "#CBD1DC",
+                    opacity: 0.95,
+                    lineHeight: 1,
+                  }}
+                >
+                  {item.label}
+                </Typography>
+              </Box>
+            ))}
           </Box>
+        </Box>
+
+        {/* Center 3D Interactive Executive Lanyard Badge over Marquee */}
+        <Box
+          ref={cardRef}
+          sx={{
+            position: "relative",
+            zIndex: 3,
+            width: "100%",
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          <LanyardBadge height={{ xs: 400, sm: 460, md: 500 }} showHint={false} />
         </Box>
       </Box>
-
-      {/* Video / Showcase Modal on Play Button Click */}
-      <Dialog
-        open={videoOpen}
-        onClose={() => setVideoOpen(false)}
-        maxWidth="md"
-        fullWidth
-        slotProps={{
-          paper: {
-            sx: {
-              bgcolor: "#0B0F17",
-              borderRadius: "28px",
-              overflow: "hidden",
-              boxShadow: "0 25px 80px rgba(0,0,0,0.6)",
-              border: "1px solid rgba(255,255,255,0.1)",
-              position: "relative",
-            },
-          },
-        }}
-      >
-        <Box sx={{ position: "relative", p: { xs: 2, sm: 3 } }}>
-          <Box
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              mb: 2,
-              px: 1,
-            }}
-          >
-            <Typography
-              sx={{
-                fontFamily: "var(--font-outfit), sans-serif",
-                color: "#FFFFFF",
-                fontSize: "1.1rem",
-                fontWeight: 600,
-              }}
-            >
-              Deepak Gupta — Financial Systems & IT Automation
-            </Typography>
-            <IconButton
-              onClick={() => setVideoOpen(false)}
-              sx={{
-                color: "#94A3B8",
-                "&:hover": {
-                  color: "#FFFFFF",
-                  bgcolor: "rgba(255,255,255,0.1)",
-                },
-              }}
-            >
-              ✕
-            </IconButton>
-          </Box>
-          <Box
-            sx={{
-              width: "100%",
-              height: { xs: "240px", sm: "380px", md: "460px" },
-              borderRadius: "18px",
-              overflow: "hidden",
-              bgcolor: "#000",
-            }}
-          >
-            <iframe
-              width="100%"
-              height="100%"
-              src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1"
-              title="Overview Video"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-              style={{ border: 0 }}
-            />
-          </Box>
-        </Box>
-      </Dialog>
     </Box>
   );
 }

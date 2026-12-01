@@ -455,7 +455,7 @@ export default function TestimonialsSection() {
       sx={{
         position: "relative",
         zIndex: 1,
-        py: { xs: 10, sm: 13, md: 17 },
+        py: { xs: 7, sm: 10, md: 14 },
         scrollMarginTop: { xs: "90px", md: "115px" },
         width: "100%",
         display: "flex",
@@ -585,7 +585,7 @@ export default function TestimonialsSection() {
             cardRadius={22}
             pauseOnHover={true}
             sx={{
-              minHeight: { xs: 920, sm: 1080, md: 1220 },
+              minHeight: { xs: 680, sm: 920, md: 1140 },
             }}
             onCardClick={(item) => {
               if (item.kind === "video") {
